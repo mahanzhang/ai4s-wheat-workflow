@@ -1,0 +1,1820 @@
+{
+  "meta": {
+    "dataset": "UCI Seeds Dataset (Wheat)",
+    "n_samples": 210,
+    "n_features": 7,
+    "classes": [
+      "Kama",
+      "Rosa",
+      "Canadian"
+    ],
+    "source": "https://archive.ics.uci.edu/dataset/278/seeds",
+    "paper": "Sun et al. (2025), Research on Wheat Seed Classification Based on Machine Learning Algorithms and Data Analysis Visualization",
+    "preprocessing": "Min-Max 标准化 + 分层 60/40 划分 (random_state=42)"
+  },
+  "describe": {
+    "Kama": {
+      "n": 70,
+      "features": {
+        "area": {
+          "mean": 14.3344,
+          "std": 1.2157
+        },
+        "perimeter": {
+          "mean": 14.2943,
+          "std": 0.5766
+        },
+        "compactness": {
+          "mean": 0.8801,
+          "std": 0.0162
+        },
+        "kernel_length": {
+          "mean": 5.5081,
+          "std": 0.2315
+        },
+        "kernel_width": {
+          "mean": 3.2446,
+          "std": 0.1776
+        },
+        "asymmetry": {
+          "mean": 2.6674,
+          "std": 1.1739
+        },
+        "kernel_groove": {
+          "mean": 5.0872,
+          "std": 0.2637
+        }
+      }
+    },
+    "Rosa": {
+      "n": 70,
+      "features": {
+        "area": {
+          "mean": 18.3343,
+          "std": 1.4395
+        },
+        "perimeter": {
+          "mean": 16.1357,
+          "std": 0.617
+        },
+        "compactness": {
+          "mean": 0.8835,
+          "std": 0.0155
+        },
+        "kernel_length": {
+          "mean": 6.148,
+          "std": 0.2682
+        },
+        "kernel_width": {
+          "mean": 3.6774,
+          "std": 0.1855
+        },
+        "asymmetry": {
+          "mean": 3.6448,
+          "std": 1.1819
+        },
+        "kernel_groove": {
+          "mean": 6.0206,
+          "std": 0.2539
+        }
+      }
+    },
+    "Canadian": {
+      "n": 70,
+      "features": {
+        "area": {
+          "mean": 11.8739,
+          "std": 0.723
+        },
+        "perimeter": {
+          "mean": 13.2479,
+          "std": 0.3402
+        },
+        "compactness": {
+          "mean": 0.8494,
+          "std": 0.0218
+        },
+        "kernel_length": {
+          "mean": 5.2295,
+          "std": 0.138
+        },
+        "kernel_width": {
+          "mean": 2.8538,
+          "std": 0.1475
+        },
+        "asymmetry": {
+          "mean": 4.7884,
+          "std": 1.3365
+        },
+        "kernel_groove": {
+          "mean": 5.1164,
+          "std": 0.1621
+        }
+      }
+    }
+  },
+  "correlation": {
+    "labels": [
+      "面积",
+      "周长",
+      "紧密度",
+      "籽粒长度",
+      "籽粒宽度",
+      "不对称系数",
+      "籽粒沟槽长度"
+    ],
+    "keys": [
+      "area",
+      "perimeter",
+      "compactness",
+      "kernel_length",
+      "kernel_width",
+      "asymmetry",
+      "kernel_groove"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.994,
+        0.608,
+        0.95,
+        0.971,
+        -0.23,
+        0.864
+      ],
+      [
+        0.994,
+        1.0,
+        0.529,
+        0.972,
+        0.945,
+        -0.217,
+        0.891
+      ],
+      [
+        0.608,
+        0.529,
+        1.0,
+        0.368,
+        0.762,
+        -0.331,
+        0.227
+      ],
+      [
+        0.95,
+        0.972,
+        0.368,
+        1.0,
+        0.86,
+        -0.172,
+        0.933
+      ],
+      [
+        0.971,
+        0.945,
+        0.762,
+        0.86,
+        1.0,
+        -0.258,
+        0.749
+      ],
+      [
+        -0.23,
+        -0.217,
+        -0.331,
+        -0.172,
+        -0.258,
+        1.0,
+        -0.011
+      ],
+      [
+        0.864,
+        0.891,
+        0.227,
+        0.933,
+        0.749,
+        -0.011,
+        1.0
+      ]
+    ]
+  },
+  "scatter": {
+    "points": [
+      {
+        "area": 15.26,
+        "groove": 5.22,
+        "pc1": 0.075,
+        "pc2": 0.1297,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.88,
+        "groove": 4.956,
+        "pc1": -0.0243,
+        "pc2": 0.3641,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.29,
+        "groove": 4.825,
+        "pc1": -0.1494,
+        "pc2": 0.4565,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.84,
+        "groove": 4.805,
+        "pc1": -0.1809,
+        "pc2": 0.4406,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.14,
+        "groove": 5.175,
+        "pc1": 0.2506,
+        "pc2": 0.4413,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.38,
+        "groove": 4.956,
+        "pc1": -0.1136,
+        "pc2": 0.369,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.69,
+        "groove": 5.219,
+        "pc1": -0.0438,
+        "pc2": 0.1097,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.11,
+        "groove": 5.0,
+        "pc1": -0.1341,
+        "pc2": 0.315,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.63,
+        "groove": 5.877,
+        "pc1": 0.4399,
+        "pc2": 0.0015,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.44,
+        "groove": 5.533,
+        "pc1": 0.3503,
+        "pc2": 0.1892,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.26,
+        "groove": 5.314,
+        "pc1": 0.0321,
+        "pc2": -0.0655,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.03,
+        "groove": 5.001,
+        "pc1": -0.1728,
+        "pc2": 0.2969,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.89,
+        "groove": 4.738,
+        "pc1": -0.2472,
+        "pc2": 0.2445,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.78,
+        "groove": 4.872,
+        "pc1": -0.2441,
+        "pc2": 0.192,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.74,
+        "groove": 4.825,
+        "pc1": -0.269,
+        "pc2": 0.2004,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.59,
+        "groove": 4.781,
+        "pc1": -0.1402,
+        "pc2": 0.3174,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.99,
+        "groove": 4.781,
+        "pc1": -0.2205,
+        "pc2": 0.4005,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.69,
+        "groove": 5.046,
+        "pc1": 0.1407,
+        "pc2": 0.4789,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.7,
+        "groove": 4.649,
+        "pc1": -0.0995,
+        "pc2": 0.65,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.72,
+        "groove": 4.914,
+        "pc1": -0.4485,
+        "pc2": 0.0969,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.16,
+        "groove": 5.176,
+        "pc1": -0.1414,
+        "pc2": -0.0033,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.11,
+        "groove": 5.219,
+        "pc1": -0.1369,
+        "pc2": 0.1218,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.88,
+        "groove": 5.091,
+        "pc1": 0.1852,
+        "pc2": 0.4713,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.08,
+        "groove": 4.961,
+        "pc1": -0.543,
+        "pc2": 0.2655,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.01,
+        "groove": 5.001,
+        "pc1": -0.005,
+        "pc2": 0.162,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.19,
+        "groove": 5.307,
+        "pc1": 0.2558,
+        "pc2": 0.2882,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.02,
+        "groove": 4.825,
+        "pc1": -0.4026,
+        "pc2": 0.1112,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.74,
+        "groove": 4.869,
+        "pc1": -0.4446,
+        "pc2": 0.1076,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.11,
+        "groove": 5.038,
+        "pc1": -0.1364,
+        "pc2": 0.2195,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.45,
+        "groove": 5.097,
+        "pc1": -0.2779,
+        "pc2": 0.0072,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.16,
+        "groove": 5.056,
+        "pc1": -0.3209,
+        "pc2": 0.2332,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.49,
+        "groove": 5.228,
+        "pc1": 0.1042,
+        "pc2": 0.062,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.09,
+        "groove": 5.299,
+        "pc1": -0.1093,
+        "pc2": -0.1196,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.94,
+        "groove": 5.012,
+        "pc1": -0.1741,
+        "pc2": 0.1981,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.05,
+        "groove": 5.36,
+        "pc1": 0.0838,
+        "pc2": 0.1583,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.12,
+        "groove": 5.443,
+        "pc1": 0.2699,
+        "pc2": 0.2811,
+        "variety": "Kama"
+      },
+      {
+        "area": 16.2,
+        "groove": 5.527,
+        "pc1": 0.2754,
+        "pc2": 0.0468,
+        "variety": "Kama"
+      },
+      {
+        "area": 17.08,
+        "groove": 5.484,
+        "pc1": 0.4571,
+        "pc2": 0.2808,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.8,
+        "groove": 5.309,
+        "pc1": 0.0209,
+        "pc2": 0.1293,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.28,
+        "groove": 5.001,
+        "pc1": -0.1613,
+        "pc2": 0.057,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.54,
+        "groove": 5.178,
+        "pc1": -0.2216,
+        "pc2": 0.2513,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.5,
+        "groove": 5.176,
+        "pc1": -0.2227,
+        "pc2": 0.2642,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.16,
+        "groove": 4.783,
+        "pc1": -0.3439,
+        "pc2": 0.4643,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.5,
+        "groove": 5.528,
+        "pc1": 0.1928,
+        "pc2": -0.0478,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.11,
+        "groove": 5.18,
+        "pc1": 0.0839,
+        "pc2": 0.2889,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.8,
+        "groove": 4.961,
+        "pc1": -0.2297,
+        "pc2": 0.3178,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.36,
+        "groove": 5.132,
+        "pc1": 0.1069,
+        "pc2": 0.3186,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.99,
+        "groove": 5.175,
+        "pc1": 0.0313,
+        "pc2": 0.2291,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.79,
+        "groove": 5.111,
+        "pc1": -0.0366,
+        "pc2": 0.2131,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.86,
+        "groove": 5.351,
+        "pc1": 0.0217,
+        "pc2": 0.0936,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.43,
+        "groove": 5.144,
+        "pc1": -0.082,
+        "pc2": 0.0708,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.78,
+        "groove": 5.136,
+        "pc1": 0.1158,
+        "pc2": 0.0669,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.49,
+        "groove": 5.396,
+        "pc1": -0.0789,
+        "pc2": -0.1629,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.33,
+        "groove": 5.224,
+        "pc1": -0.1028,
+        "pc2": 0.1464,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.52,
+        "groove": 5.487,
+        "pc1": -0.0246,
+        "pc2": 0.0096,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.03,
+        "groove": 5.439,
+        "pc1": 0.044,
+        "pc2": 0.0661,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.46,
+        "groove": 5.044,
+        "pc1": -0.0899,
+        "pc2": 0.2576,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.92,
+        "groove": 5.088,
+        "pc1": 0.0118,
+        "pc2": 0.4788,
+        "variety": "Kama"
+      },
+      {
+        "area": 15.38,
+        "groove": 5.222,
+        "pc1": 0.1168,
+        "pc2": 0.2625,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.11,
+        "groove": 4.519,
+        "pc1": -0.6097,
+        "pc2": 0.1991,
+        "variety": "Kama"
+      },
+      {
+        "area": 11.42,
+        "groove": 4.607,
+        "pc1": -0.7301,
+        "pc2": 0.2654,
+        "variety": "Kama"
+      },
+      {
+        "area": 11.23,
+        "groove": 4.703,
+        "pc1": -0.7224,
+        "pc2": 0.3888,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.36,
+        "groove": 4.605,
+        "pc1": -0.5368,
+        "pc2": 0.3865,
+        "variety": "Kama"
+      },
+      {
+        "area": 13.22,
+        "groove": 5.088,
+        "pc1": -0.3247,
+        "pc2": 0.0293,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.78,
+        "groove": 4.782,
+        "pc1": -0.432,
+        "pc2": 0.3382,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.88,
+        "groove": 4.607,
+        "pc1": -0.4441,
+        "pc2": 0.4208,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.34,
+        "groove": 5.15,
+        "pc1": -0.0808,
+        "pc2": 0.222,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.01,
+        "groove": 5.132,
+        "pc1": -0.1514,
+        "pc2": 0.1026,
+        "variety": "Kama"
+      },
+      {
+        "area": 14.37,
+        "groove": 5.3,
+        "pc1": -0.078,
+        "pc2": 0.1816,
+        "variety": "Kama"
+      },
+      {
+        "area": 12.73,
+        "groove": 5.067,
+        "pc1": -0.4535,
+        "pc2": -0.0834,
+        "variety": "Kama"
+      },
+      {
+        "area": 17.63,
+        "groove": 6.06,
+        "pc1": 0.5939,
+        "pc2": -0.2329,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.84,
+        "groove": 5.877,
+        "pc1": 0.4101,
+        "pc2": -0.2471,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.26,
+        "groove": 5.791,
+        "pc1": 0.4793,
+        "pc2": -0.118,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.11,
+        "groove": 6.079,
+        "pc1": 0.8939,
+        "pc2": 0.1417,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.82,
+        "groove": 5.841,
+        "pc1": 0.4323,
+        "pc2": -0.0978,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.77,
+        "groove": 5.795,
+        "pc1": 0.3566,
+        "pc2": -0.2352,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.32,
+        "groove": 5.922,
+        "pc1": 0.4561,
+        "pc2": -0.2365,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.71,
+        "groove": 6.451,
+        "pc1": 1.1069,
+        "pc2": -0.3179,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.94,
+        "groove": 6.362,
+        "pc1": 0.8448,
+        "pc2": -0.3499,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.12,
+        "groove": 5.746,
+        "pc1": 0.4526,
+        "pc2": 0.0994,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.53,
+        "groove": 5.88,
+        "pc1": 0.3626,
+        "pc2": -0.1728,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.72,
+        "groove": 5.879,
+        "pc1": 0.73,
+        "pc2": -0.0341,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.2,
+        "groove": 6.187,
+        "pc1": 0.9705,
+        "pc2": -0.1833,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.57,
+        "groove": 6.273,
+        "pc1": 0.9526,
+        "pc2": -0.0364,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.51,
+        "groove": 6.185,
+        "pc1": 0.9209,
+        "pc2": -0.1137,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.27,
+        "groove": 6.197,
+        "pc1": 0.7392,
+        "pc2": -0.0175,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.88,
+        "groove": 6.109,
+        "pc1": 0.8106,
+        "pc2": 0.1426,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.98,
+        "groove": 6.498,
+        "pc1": 0.9036,
+        "pc2": -0.3874,
+        "variety": "Rosa"
+      },
+      {
+        "area": 21.18,
+        "groove": 6.231,
+        "pc1": 1.1865,
+        "pc2": -0.1957,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.88,
+        "groove": 6.321,
+        "pc1": 1.1617,
+        "pc2": -0.1182,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.1,
+        "groove": 6.449,
+        "pc1": 1.0702,
+        "pc2": -0.1547,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.76,
+        "groove": 6.053,
+        "pc1": 0.8076,
+        "pc2": 0.0544,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.81,
+        "groove": 6.053,
+        "pc1": 0.7918,
+        "pc2": -0.0307,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.59,
+        "groove": 5.877,
+        "pc1": 0.7294,
+        "pc2": -0.031,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.36,
+        "groove": 6.448,
+        "pc1": 0.7806,
+        "pc2": -0.5881,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.87,
+        "groove": 5.967,
+        "pc1": 0.4671,
+        "pc2": -0.2056,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.31,
+        "groove": 6.238,
+        "pc1": 0.9088,
+        "pc2": -0.1341,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.98,
+        "groove": 6.453,
+        "pc1": 0.8617,
+        "pc2": -0.2175,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.17,
+        "groove": 6.273,
+        "pc1": 0.6917,
+        "pc2": -0.2362,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.72,
+        "groove": 6.097,
+        "pc1": 0.7769,
+        "pc2": -0.0176,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.41,
+        "groove": 5.618,
+        "pc1": 0.3059,
+        "pc2": 0.0318,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.99,
+        "groove": 5.837,
+        "pc1": 0.6162,
+        "pc2": 0.2048,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.46,
+        "groove": 6.009,
+        "pc1": 0.8644,
+        "pc2": 0.001,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.18,
+        "groove": 6.229,
+        "pc1": 0.8519,
+        "pc2": -0.2062,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.95,
+        "groove": 6.148,
+        "pc1": 0.825,
+        "pc2": -0.0933,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.83,
+        "groove": 5.879,
+        "pc1": 0.7458,
+        "pc2": 0.1076,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.85,
+        "groove": 6.2,
+        "pc1": 0.8513,
+        "pc2": 0.0893,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.63,
+        "groove": 5.929,
+        "pc1": 0.555,
+        "pc2": -0.083,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.94,
+        "groove": 6.55,
+        "pc1": 1.077,
+        "pc2": -0.2788,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.55,
+        "groove": 5.894,
+        "pc1": 0.7184,
+        "pc2": 0.0979,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.45,
+        "groove": 5.794,
+        "pc1": 0.7122,
+        "pc2": 0.1401,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.38,
+        "groove": 5.965,
+        "pc1": 0.8381,
+        "pc2": -0.1475,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.13,
+        "groove": 5.924,
+        "pc1": 0.8687,
+        "pc2": 0.1965,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.14,
+        "groove": 6.053,
+        "pc1": 0.775,
+        "pc2": -0.374,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.97,
+        "groove": 6.316,
+        "pc1": 1.1659,
+        "pc2": -0.2184,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.06,
+        "groove": 6.163,
+        "pc1": 0.8797,
+        "pc2": -0.0328,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.96,
+        "groove": 5.75,
+        "pc1": 0.7721,
+        "pc2": 0.121,
+        "variety": "Rosa"
+      },
+      {
+        "area": 19.15,
+        "groove": 6.185,
+        "pc1": 0.8773,
+        "pc2": -0.036,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.89,
+        "groove": 5.966,
+        "pc1": 0.8041,
+        "pc2": 0.0383,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.03,
+        "groove": 6.32,
+        "pc1": 1.0393,
+        "pc2": -0.1421,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.24,
+        "groove": 6.188,
+        "pc1": 1.0057,
+        "pc2": -0.2211,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.14,
+        "groove": 6.011,
+        "pc1": 0.6159,
+        "pc2": -0.1164,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.17,
+        "groove": 5.703,
+        "pc1": 0.2322,
+        "pc2": -0.1831,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.43,
+        "groove": 5.905,
+        "pc1": 0.7118,
+        "pc2": 0.1747,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.99,
+        "groove": 5.144,
+        "pc1": 0.152,
+        "pc2": 0.3717,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.75,
+        "groove": 5.992,
+        "pc1": 0.7953,
+        "pc2": 0.0219,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.65,
+        "groove": 6.102,
+        "pc1": 0.7223,
+        "pc2": -0.2624,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.98,
+        "groove": 5.919,
+        "pc1": 0.6463,
+        "pc2": 0.1616,
+        "variety": "Rosa"
+      },
+      {
+        "area": 20.16,
+        "groove": 6.185,
+        "pc1": 1.0076,
+        "pc2": -0.0952,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.55,
+        "groove": 5.661,
+        "pc1": 0.4867,
+        "pc2": 0.0266,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.3,
+        "groove": 5.962,
+        "pc1": 0.7111,
+        "pc2": 0.1895,
+        "variety": "Rosa"
+      },
+      {
+        "area": 18.94,
+        "groove": 5.949,
+        "pc1": 0.8049,
+        "pc2": 0.0738,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.38,
+        "groove": 5.795,
+        "pc1": 0.1798,
+        "pc2": -0.1757,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.16,
+        "groove": 5.795,
+        "pc1": 0.2769,
+        "pc2": -0.178,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.56,
+        "groove": 5.847,
+        "pc1": 0.2343,
+        "pc2": -0.1167,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.38,
+        "groove": 5.439,
+        "pc1": 0.1274,
+        "pc2": 0.2161,
+        "variety": "Rosa"
+      },
+      {
+        "area": 17.36,
+        "groove": 5.971,
+        "pc1": 0.5665,
+        "pc2": -0.099,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.57,
+        "groove": 5.879,
+        "pc1": 0.2069,
+        "pc2": -0.1847,
+        "variety": "Rosa"
+      },
+      {
+        "area": 15.6,
+        "groove": 5.752,
+        "pc1": 0.1884,
+        "pc2": -0.1114,
+        "variety": "Rosa"
+      },
+      {
+        "area": 16.23,
+        "groove": 5.922,
+        "pc1": 0.3663,
+        "pc2": -0.0394,
+        "variety": "Rosa"
+      },
+      {
+        "area": 13.07,
+        "groove": 5.395,
+        "pc1": -0.327,
+        "pc2": -0.2563,
+        "variety": "Canadian"
+      },
+      {
+        "area": 13.32,
+        "groove": 5.44,
+        "pc1": -0.2558,
+        "pc2": -0.3063,
+        "variety": "Canadian"
+      },
+      {
+        "area": 13.34,
+        "groove": 5.307,
+        "pc1": -0.3007,
+        "pc2": -0.1806,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.22,
+        "groove": 5.221,
+        "pc1": -0.4871,
+        "pc2": -0.0932,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.82,
+        "groove": 5.178,
+        "pc1": -0.6108,
+        "pc2": -0.2785,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.21,
+        "groove": 5.275,
+        "pc1": -0.7225,
+        "pc2": -0.4861,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.43,
+        "groove": 5.132,
+        "pc1": -0.677,
+        "pc2": -0.0629,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.49,
+        "groove": 5.002,
+        "pc1": -0.4791,
+        "pc2": 0.0222,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.7,
+        "groove": 5.316,
+        "pc1": -0.4008,
+        "pc2": -0.0892,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.79,
+        "groove": 5.194,
+        "pc1": -0.7834,
+        "pc2": -0.4632,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.83,
+        "groove": 5.307,
+        "pc1": -0.5577,
+        "pc2": -0.2078,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.01,
+        "groove": 5.27,
+        "pc1": -0.5848,
+        "pc2": -0.503,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.26,
+        "groove": 5.36,
+        "pc1": -0.4904,
+        "pc2": -0.3092,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.18,
+        "groove": 5.001,
+        "pc1": -0.7441,
+        "pc2": -0.1619,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.36,
+        "groove": 5.263,
+        "pc1": -0.6625,
+        "pc2": -0.184,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.19,
+        "groove": 5.219,
+        "pc1": -0.7307,
+        "pc2": -0.3962,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.34,
+        "groove": 5.003,
+        "pc1": -0.6753,
+        "pc2": 0.0791,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.13,
+        "groove": 5.22,
+        "pc1": -0.5921,
+        "pc2": -0.4451,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.75,
+        "groove": 5.31,
+        "pc1": -0.6178,
+        "pc2": -0.4472,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.49,
+        "groove": 5.31,
+        "pc1": -0.6592,
+        "pc2": -0.3865,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.54,
+        "groove": 5.491,
+        "pc1": -0.3868,
+        "pc2": -0.1658,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.02,
+        "groove": 5.308,
+        "pc1": -0.5178,
+        "pc2": -0.1575,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.05,
+        "groove": 5.046,
+        "pc1": -0.5887,
+        "pc2": -0.1864,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.55,
+        "groove": 5.176,
+        "pc1": -0.4389,
+        "pc2": -0.0831,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.14,
+        "groove": 5.049,
+        "pc1": -0.7504,
+        "pc2": -0.1674,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.1,
+        "groove": 5.056,
+        "pc1": -0.5118,
+        "pc2": 0.2665,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.44,
+        "groove": 5.27,
+        "pc1": -0.4755,
+        "pc2": -0.2041,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.15,
+        "groove": 5.338,
+        "pc1": -0.4764,
+        "pc2": -0.1609,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.35,
+        "groove": 5.132,
+        "pc1": -0.7289,
+        "pc2": -0.2445,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.24,
+        "groove": 5.088,
+        "pc1": -0.7359,
+        "pc2": -0.1176,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.02,
+        "groove": 5.163,
+        "pc1": -0.75,
+        "pc2": -0.4913,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.55,
+        "groove": 4.956,
+        "pc1": -0.691,
+        "pc2": -0.2477,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.27,
+        "groove": 5.0,
+        "pc1": -0.7346,
+        "pc2": -0.1106,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.4,
+        "groove": 5.089,
+        "pc1": -0.7133,
+        "pc2": -0.2525,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.83,
+        "groove": 5.185,
+        "pc1": -0.7904,
+        "pc2": -0.4426,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.8,
+        "groove": 5.063,
+        "pc1": -0.7591,
+        "pc2": -0.0274,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.26,
+        "groove": 5.092,
+        "pc1": -0.7325,
+        "pc2": -0.2616,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.74,
+        "groove": 4.963,
+        "pc1": -0.8357,
+        "pc2": -0.2067,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.48,
+        "groove": 5.002,
+        "pc1": -0.703,
+        "pc2": -0.2036,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.21,
+        "groove": 5.178,
+        "pc1": -0.474,
+        "pc2": 0.0341,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.41,
+        "groove": 4.825,
+        "pc1": -0.7359,
+        "pc2": -0.0348,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.46,
+        "groove": 5.147,
+        "pc1": -0.4464,
+        "pc2": -0.0072,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.19,
+        "groove": 5.158,
+        "pc1": -0.5191,
+        "pc2": -0.0917,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.65,
+        "groove": 5.135,
+        "pc1": -0.6291,
+        "pc2": -0.1014,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.89,
+        "groove": 5.316,
+        "pc1": -0.3451,
+        "pc2": -0.2615,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.56,
+        "groove": 5.182,
+        "pc1": -0.66,
+        "pc2": -0.3157,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.81,
+        "groove": 5.352,
+        "pc1": -0.5913,
+        "pc2": -0.4136,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.91,
+        "groove": 4.956,
+        "pc1": -0.8112,
+        "pc2": -0.1315,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.23,
+        "groove": 4.957,
+        "pc1": -0.7381,
+        "pc2": -0.213,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.59,
+        "groove": 4.794,
+        "pc1": -0.8527,
+        "pc2": 0.0572,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.93,
+        "groove": 5.045,
+        "pc1": -0.7996,
+        "pc2": -0.2125,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.27,
+        "groove": 5.001,
+        "pc1": -0.6987,
+        "pc2": 0.0034,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.87,
+        "groove": 5.132,
+        "pc1": -0.5249,
+        "pc2": 0.1541,
+        "variety": "Canadian"
+      },
+      {
+        "area": 10.82,
+        "groove": 5.089,
+        "pc1": -0.8118,
+        "pc2": -0.2945,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.11,
+        "groove": 5.012,
+        "pc1": -0.5178,
+        "pc2": 0.0374,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.8,
+        "groove": 4.914,
+        "pc1": -0.4181,
+        "pc2": 0.1671,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.79,
+        "groove": 4.958,
+        "pc1": -0.4344,
+        "pc2": 0.0508,
+        "variety": "Canadian"
+      },
+      {
+        "area": 13.37,
+        "groove": 5.091,
+        "pc1": -0.2933,
+        "pc2": 0.1116,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.62,
+        "groove": 5.231,
+        "pc1": -0.4205,
+        "pc2": -0.0829,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.76,
+        "groove": 4.83,
+        "pc1": -0.4122,
+        "pc2": 0.4061,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.38,
+        "groove": 5.045,
+        "pc1": -0.5031,
+        "pc2": -0.0785,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.67,
+        "groove": 4.745,
+        "pc1": -0.4562,
+        "pc2": 0.4783,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.18,
+        "groove": 4.828,
+        "pc1": -0.7416,
+        "pc2": 0.1176,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.7,
+        "groove": 5.0,
+        "pc1": -0.4533,
+        "pc2": -0.1014,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.37,
+        "groove": 5.001,
+        "pc1": -0.5136,
+        "pc2": 0.0119,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.19,
+        "groove": 4.87,
+        "pc1": -0.5334,
+        "pc2": 0.2017,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.23,
+        "groove": 5.003,
+        "pc1": -0.7038,
+        "pc2": -0.0595,
+        "variety": "Canadian"
+      },
+      {
+        "area": 13.2,
+        "groove": 5.056,
+        "pc1": -0.3362,
+        "pc2": -0.0859,
+        "variety": "Canadian"
+      },
+      {
+        "area": 11.84,
+        "groove": 5.044,
+        "pc1": -0.6067,
+        "pc2": -0.0142,
+        "variety": "Canadian"
+      },
+      {
+        "area": 12.3,
+        "groove": 5.063,
+        "pc1": -0.4988,
+        "pc2": -0.0545,
+        "variety": "Canadian"
+      }
+    ],
+    "pca_var": [
+      78.9,
+      12.9
+    ]
+  },
+  "full_feature": {
+    "features": [
+      "面积",
+      "周长",
+      "紧密度",
+      "籽粒长度",
+      "籽粒宽度",
+      "不对称系数",
+      "籽粒沟槽长度"
+    ],
+    "scores": {
+      "Random Forest": {
+        "accuracy": 86.9,
+        "cv_mean": 91.43,
+        "cv_std": 3.87
+      },
+      "Naive Bayes": {
+        "accuracy": 82.14,
+        "cv_mean": 89.05,
+        "cv_std": 4.9
+      },
+      "SVM": {
+        "accuracy": 84.52,
+        "cv_mean": 92.38,
+        "cv_std": 4.1
+      }
+    },
+    "confusion_matrix": [
+      [
+        18,
+        2,
+        8
+      ],
+      [
+        2,
+        26,
+        0
+      ],
+      [
+        1,
+        0,
+        27
+      ]
+    ],
+    "report": {
+      "Kama": {
+        "precision": 0.8571428571428571,
+        "recall": 0.6428571428571429,
+        "f1-score": 0.7346938775510204,
+        "support": 28.0
+      },
+      "Rosa": {
+        "precision": 0.9285714285714286,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.9285714285714286,
+        "support": 28.0
+      },
+      "Canadian": {
+        "precision": 0.7714285714285715,
+        "recall": 0.9642857142857143,
+        "f1-score": 0.8571428571428571,
+        "support": 28.0
+      },
+      "accuracy": 0.8452380952380952,
+      "macro avg": {
+        "precision": 0.8523809523809524,
+        "recall": 0.8452380952380953,
+        "f1-score": 0.8401360544217688,
+        "support": 84.0
+      },
+      "weighted avg": {
+        "precision": 0.8523809523809524,
+        "recall": 0.8452380952380952,
+        "f1-score": 0.8401360544217686,
+        "support": 84.0
+      }
+    },
+    "n_train": 126,
+    "n_test": 84
+  },
+  "experiments": {
+    "single": {
+      "面积": {
+        "SVM": 79.76,
+        "Random Forest": 82.14,
+        "Naive Bayes": 80.95
+      },
+      "周长": {
+        "SVM": 82.14,
+        "Random Forest": 83.33,
+        "Naive Bayes": 82.14
+      },
+      "紧密度": {
+        "SVM": 58.33,
+        "Random Forest": 52.38,
+        "Naive Bayes": 54.76
+      },
+      "籽粒长度": {
+        "SVM": 76.19,
+        "Random Forest": 73.81,
+        "Naive Bayes": 73.81
+      },
+      "籽粒宽度": {
+        "SVM": 75.0,
+        "Random Forest": 72.62,
+        "Naive Bayes": 75.0
+      },
+      "不对称系数": {
+        "SVM": 51.19,
+        "Random Forest": 48.81,
+        "Naive Bayes": 50.0
+      },
+      "籽粒沟槽长度": {
+        "SVM": 69.05,
+        "Random Forest": 61.9,
+        "Naive Bayes": 73.81
+      }
+    },
+    "combo": {
+      "面积+沟槽": {
+        "Random Forest": 89.29,
+        "Naive Bayes": 86.9,
+        "SVM": 91.67
+      },
+      "宽度+沟槽": {
+        "Random Forest": 85.71,
+        "Naive Bayes": 80.95,
+        "SVM": 86.9
+      },
+      "周长+沟槽": {
+        "Random Forest": 95.24,
+        "Naive Bayes": 86.9,
+        "SVM": 92.86
+      },
+      "紧密度+不对称": {
+        "Random Forest": 55.95,
+        "Naive Bayes": 67.86,
+        "SVM": 66.67
+      }
+    }
+  }
+}

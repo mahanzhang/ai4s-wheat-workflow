@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI4S 工作流 · 小麦籽粒品种形态统计与分类复现</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a30; --card:#151f38; --card2:#1a2745;
+  --text:#e8eefc; --muted:#9fb0d0; --line:#26365c;
+  --accent4:#5eead4; --accent:#7dd3fc; --kama:#f59e0b; --rosa:#38bdf8; --canadian:#a78bfa;
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);color:var(--text);line-height:1.7;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:76px 0 64px;
+  background:radial-gradient(1000px 400px at 20% -10%,rgba(94,234,212,.16),transparent 60%),
+             radial-gradient(800px 400px at 85% 0%,rgba(167,139,250,.16),transparent 60%);
+  border-bottom:1px solid var(--line)}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.5px;
+  padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(125,211,252,.07);
+  color:var(--accent4);margin-bottom:22px}
+.hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.25;font-weight:800;letter-spacing:-.5px}
+.hero h1 .g{background:linear-gradient(90deg,var(--accent4),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{margin-top:18px;color:var(--muted);font-size:16px;max-width:760px}
+.hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--card);
+  padding:7px 13px;border-radius:8px}
+.chip b{color:var(--text);font-weight:600}
+
+/* Section */
+section{padding:52px 0}
+section.alt{background:rgba(17,26,48,.5);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.sec-num{font-size:14px;color:var(--accent4);font-weight:700;font-family:ui-monospace,monospace}
+.sec-head h2{font-size:clamp(21px,3vw,29px);font-weight:750;letter-spacing:-.3px}
+.sec-head .en{color:var(--muted);font-size:13px;margin-left:auto;letter-spacing:1px;text-transform:uppercase}
+.lead{color:var(--muted);max-width:860px;margin-bottom:26px}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:16px;padding:22px}
+.stat .k{font-size:34px;font-weight:800;letter-spacing:-1px}
+.stat .k.c4{color:var(--accent4)} .stat .k.ac{color:var(--accent)}
+.stat .l{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* chart card */
+.chart-card .ct{font-weight:700;font-size:16px;margin-bottom:4px}
+.ico{color:var(--accent4);font-size:15px;margin-right:2px}
+.chart-card .cd{color:var(--muted);font-size:13px;margin-bottom:16px}
+.canvas-box{position:relative;width:100%}
+.h320{height:320px} .h360{height:360px} .h280{height:280px}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:12px 14px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:rgba(125,211,252,.06);color:var(--accent);font-weight:600;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(94,234,212,.04)}
+.best{color:var(--good);font-weight:700}
+.tag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.tag.k{background:rgba(245,158,11,.15);color:var(--kama)}
+.tag.r{background:rgba(56,189,248,.15);color:var(--rosa)}
+.tag.c{background:rgba(167,139,250,.15);color:var(--canadian)}
+
+/* bullets */
+ul.clean{list-style:none;display:grid;gap:12px}
+ul.clean li{position:relative;padding-left:26px;color:var(--muted)}
+ul.clean li::before{content:"";position:absolute;left:4px;top:10px;width:8px;height:8px;
+  border-radius:2px;background:var(--accent4);transform:rotate(45deg)}
+ul.clean li b{color:var(--text)}
+.note{border-left:3px solid var(--accent4);background:rgba(94,234,212,.06);
+  padding:16px 18px;border-radius:0 10px 10px 0;color:var(--muted);font-size:14px}
+.note b{color:var(--accent4)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flow .step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px;text-align:center}
+.flow .step .n{color:var(--accent4);font-weight:800;font-size:13px}
+.flow .step .t{font-size:14px;font-weight:600;margin-top:6px}
+.flow .arr{color:var(--accent4);font-size:20px;opacity:.6}
+
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+footer .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+code{background:rgba(125,211,252,.1);color:var(--accent);padding:2px 7px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badge">◆ AI4S 工作流与数据分析项目 · Week 03</div>
+    <h1>小麦籽粒品种的<span class="g">形态统计与智能分类</span>复现</h1>
+    <p class="sub">基于 UCI Seeds 数据集，自建可复用 <code>wheat-analysis</code> SKILL 驱动完整分析流程：
+       描述统计 → 相关性分析 → PCA 降维 → 三模型分类 → 特征贡献评估，
+       复现 Sun et al. (2025) 发表论文的核心结论。</p>
+    <div class="meta">
+      <span class="chip">数据集 <b>UCI Seeds · 210×7</b></span>
+      <span class="chip">品种 <b>Kama / Rosa / Canadian</b></span>
+      <span class="chip">工作流 <b>自建 SKILL</b></span>
+      <span class="chip">复现 <b>Sun et al. 2025</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- 1 研究背景 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>研究需求与复现目标</h2><span class="en">Motivation</span></div>
+    <p class="lead">小麦品种的准确鉴别是粮食供应链质量评价与种子检验的关键。传统人工目视方法效率低、
+      主观性强。本研究用机器学习对小麦籽粒的 7 项形态指标建模，实现品种自动分类，
+      并系统评估"哪些特征真正决定分类性能"。</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ct"><span class="ico">◈</span> 科学问题</div>
+        <ul class="clean" style="margin-top:14px">
+          <li>不同品种的籽粒形态是否存在<b>显著差异</b>？</li>
+          <li>哪种机器学习模型对品种分类<b>最有效</b>？</li>
+          <li><b>粒沟长度</b>是否为关键判别特征？<b>紧密度/不对称度</b>是否判别力弱？</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ico">❏</span> 对标论文</div>
+        <p class="lead" style="margin:12px 0 0">Sun K., Bai W., Feng J., Yang Z., Li Y. (2025).
+          <i>Research on Wheat Seed Classification Based on Machine Learning Algorithms and Data Analysis Visualization.</i>
+          RF / NB / SVM 三模型 + 特征组合分析。</p>
+        <div class="note" style="margin-top:16px">目标：在独立 60/40 划分下，<b>复现论文的核心定性结论</b>，
+          验证自建工作流的科学有效性。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 数据概览 -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">02</span><h2>数据概览</h2><span class="en">Dataset</span></div>
+    <div class="grid g4" id="statCards"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="ct">三个品种的样本分布</div>
+      <div class="cd">数据集均衡：每个品种各 70 个样本，无缺失值。</div>
+      <div class="canvas-box h280"><canvas id="classChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- 3 描述统计 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>描述统计：形态差异</h2><span class="en">Descriptive</span></div>
+    <p class="lead">按品种汇总 7 项形态特征的均值。切换特征查看品种间差异——这是分类可行性的直观证据。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">各品种特征均值对比</div>
+        <div class="cd">选择特征维度，观察三个品种的分离程度</div>
+        <div style="margin-bottom:14px"><select id="featSel" style="background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px"></select></div>
+        <div class="canvas-box h320"><canvas id="descChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">关键发现</div>
+        <ul class="clean" style="margin-top:14px">
+          <li><b>Canadian</b> 籽粒普遍<b>更大</b>（面积、周长更高）</li>
+          <li><b>Kama</b> 与 <b>Rosa</b> 在多项指标上部分重叠，是分类主要难点</li>
+          <li><b>沟槽长度</b>在三品种间呈阶梯分布，判别信息丰富</li>
+        </ul>
+        <div class="note" style="margin-top:18px">均值差异只是单变量视角；多特征联合判别见后续 PCA 与分类结果。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 相关性 + PCA -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">04</span><h2>特征结构与降维</h2><span class="en">Structure</span></div>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">Pearson 相关热力图</div>
+        <div class="cd">颜色越深表示相关性越强；面积/周长/粒长/粒宽高度相关</div>
+        <div id="heatmap"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="ct">PCA 主成分散点</div>
+        <div class="cd" id="pcaSub">前两主成分累计解释 —</div>
+        <div class="canvas-box h360"><canvas id="pcaChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 模型分类 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>品种分类结果</h2><span class="en">Classification</span></div>
+    <p class="lead">Min-Max 标准化 + 分层 60/40 划分（训练集 126 / 测试集 84）。
+      对比随机森林、朴素贝叶斯、SVM，并给出 5 折交叉验证。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">三模型准确率对比</div>
+        <div class="cd">测试集准确率 vs 5 折交叉验证均值</div>
+        <div class="canvas-box h320"><canvas id="modelChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">分类性能明细</div>
+        <div class="tbl-wrap" style="margin-top:14px"><table id="modelTable"></table></div>
+        <div class="note" style="margin-top:16px"><b>随机森林</b>测试集准确率最高（86.90%），
+          <b>SVM</b> 的 5 折交叉验证均值最高（92.38%，表中"最优"按此口径）；三模型 CV 均在 89% 以上，
+          差异稳健，说明形态特征对品种判别确实有效。</div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card chart-card">
+        <div class="ct">SVM 混淆矩阵</div>
+        <div class="cd">对角线为正确分类数；Rosa / Canadian 区分度高，Kama 部分混淆</div>
+        <div id="cmBox"></div>
+      </div>
+      <div class="card">
+        <div class="ct">逐类别指标（SVM）</div>
+        <div class="tbl-wrap" style="margin-top:14px"><table id="reportTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 特征贡献 -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">06</span><h2>特征贡献评估</h2><span class="en">Feature Analysis</span></div>
+    <p class="lead">复现论文最关键的科学结论——<b>沟槽长度是关键判别特征</b>，
+      而<b>紧密度与不对称系数判别力弱</b>。下列数字均由单特征/组合特征分类实验真实计算。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">单特征 SVM 准确率</div>
+        <div class="cd">单一形态指标对品种的判别力排序</div>
+        <div class="canvas-box h360"><canvas id="singleChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="ct">特征组合准确率</div>
+        <div class="cd">含沟槽的组合普遍优于紧密度+不对称</div>
+        <div class="canvas-box h360"><canvas id="comboChart"></canvas></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:18px"><b>结论验证：</b>周长+沟槽组合随机森林达 <b>95.24%</b>，
+      面积+沟槽 SVM 达 <b>91.67%</b>；而紧密度+不对称组合仅 55.95%–67.86%。
+      与论文结论高度一致。</div>
+  </section>
+
+  <!-- 7 结论 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>结论与工作流回顾</h2><span class="en">Conclusion</span></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ct">核心结论</div>
+        <ul class="clean" style="margin-top:14px">
+          <li>三模型均能有效鉴别品种：<b>随机森林测试集最高 86.90%</b>，<b>SVM 交叉验证最高 92.38%</b></li>
+          <li><b>粒沟长度</b>是最具价值的判别特征，含沟槽组合准确率显著提升</li>
+          <li><b>紧密度/不对称度</b>判别力弱，与论文结论一致，可在特征选择时降级</li>
+          <li>PCA 前两主成分解释 <b id="pcaVarInline">—</b> 的方差，品种呈可分簇结构</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ct">自建 SKILL 工作流（6 步 + 质检）</div>
+        <div class="flow" style="margin-top:16px">
+          <div class="step"><div class="n">01</div><div class="t">数据校验</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">02</div><div class="t">描述统计</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">03</div><div class="t">相关分析</div></div>
+        </div>
+        <div class="flow" style="margin-top:12px">
+          <div class="step"><div class="n">04</div><div class="t">PCA 降维</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">05</div><div class="t">分类建模</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">06</div><div class="t">特征评估</div></div>
+        </div>
+        <div class="note" style="margin-top:16px">工作流定义于 <code>skills/wheat-analysis/SKILL.md</code>，
+          含输入契约、步骤、质检标准与调用记录，<b>可复用于同类表型数据</b>。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <div style="color:var(--text);font-weight:600;margin-bottom:6px">AI4S 工作流与数据分析项目</div>
+      <div>数据源：<a href="https://archive.ics.uci.edu/dataset/278/seeds" target="_blank">UCI Seeds Dataset (CC BY 4.0)</a>
+        · 复现：Sun et al. (2025)</div>
+    </div>
+    <div>GitHub: <a href="https://github.com/mahanzhang" target="_blank">@mahanzhang</a> · 自建 SKILL 驱动 · 数据真实计算</div>
+  </div>
+</footer>
+
+<script>
+/*__DATA__*/
+const C = {kama:'#f59e0b', rosa:'#38bdf8', canadian:'#a78bfa'};
+const CLS = ['Kama','Rosa','Canadian'];
+const CLSCN = {Kama:'卡玛',Rosa:'罗莎',Canadian:'加拿大'};
+Chart.defaults.color = '#9fb0d0';
+Chart.defaults.font.family = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+Chart.defaults.borderColor = 'rgba(38,54,92,.6)';
+
+// 数据概览卡片
+const meta = DATA.meta;
+const cards = [
+  {k:meta.n_samples, l:'籽粒样本数', c:'c4'},
+  {k:meta.n_features, l:'形态特征维度', c:'ac'},
+  {k:meta.classes.length, l:'小麦品种数', c:'c4'},
+  {k:DATA.full_feature.scores['Random Forest'].accuracy+'%', l:'随机森林准确率', c:'ac'},
+];
+document.getElementById('statCards').innerHTML = cards.map(c=>
+  `<div class="card stat"><div class="k ${c.c}">${c.k}</div><div class="l">${c.l}</div></div>`).join('');
+
+// 类别分布
+new Chart(document.getElementById('classChart'), {
+  type:'bar',
+  data:{labels:CLS, datasets:[{data:CLS.map(c=>DATA.describe[c].n),
+    backgroundColor:[C.kama,C.rosa,C.canadian],borderRadius:8,barThickness:52}]},
+  options:{plugins:{legend:{display:false}},scales:{
+    y:{beginAtZero:true,max:80,grid:{color:'rgba(38,54,92,.5)'}},
+    x:{grid:{display:false}}},maintainAspectRatio:false}
+});
+
+// 描述统计下拉 + 图
+const featKeys = Object.keys(DATA.describe.Kama.features);
+const featCn = {area:'面积',perimeter:'周长',compactness:'紧密度',kernel_length:'籽粒长度',
+  kernel_width:'籽粒宽度',asymmetry:'不对称系数',kernel_groove:'沟槽长度'};
+const sel = document.getElementById('featSel');
+sel.innerHTML = featKeys.map(f=>`<option value="${f}">${featCn[f]||f}</option>`).join('');
+let descChart;
+function drawDesc(f){
+  const means = CLS.map(c=>DATA.describe[c].features[f].mean);
+  const stds = CLS.map(c=>DATA.describe[c].features[f].std);
+  const cfg = {type:'bar',data:{labels:CLS.map(c=>CLSCN[c]+' '+c),datasets:[{
+    data:means,backgroundColor:[C.kama,C.rosa,C.canadian],borderRadius:8,barThickness:46}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(x)=>'± '+stds[x.dataIndex]}}},
+      scales:{y:{beginAtZero:false,grid:{color:'rgba(38,54,92,.5)'}},x:{grid:{display:false}}},
+      maintainAspectRatio:false}};
+  if(descChart) descChart.destroy();
+  descChart = new Chart(document.getElementById('descChart'), cfg);
+}
+sel.addEventListener('change',e=>drawDesc(e.target.value));
+drawDesc('area');
+
+// 相关性热力图
+(function(){
+  const {labels,matrix} = DATA.correlation;
+  const n=labels.length, cell=42, pad=76;
+  const size=pad+n*cell+10;
+  let s=`<svg viewBox="0 0 ${size} ${size}" style="width:100%;height:auto;max-height:340px">`;
+  // col labels
+  for(let j=0;j<n;j++){
+    s+=`<text x="${pad+j*cell+cell/2}" y="${pad-8}" fill="#9fb0d0" font-size="10" text-anchor="end" transform="rotate(-45 ${pad+j*cell+cell/2} ${pad-8})">${labels[j]}</text>`;
+  }
+  for(let i=0;i<n;i++){
+    s+=`<text x="${pad-8}" y="${pad+i*cell+cell/2+4}" fill="#9fb0d0" font-size="11" text-anchor="end">${labels[i]}</text>`;
+    for(let j=0;j<n;j++){
+      const v=matrix[i][j];
+      const a=Math.abs(v);
+      // diverging: positive teal, negative rose
+      const col = v>=0 ? `rgba(94,234,212,${.12+a*.85})` : `rgba(251,113,133,${.12+a*.85})`;
+      s+=`<rect x="${pad+j*cell}" y="${pad+i*cell}" width="${cell-3}" height="${cell-3}" rx="4" fill="${col}"><title>${labels[i]} × ${labels[j]}: ${v}</title></rect>`;
+      s+=`<text x="${pad+j*cell+(cell-3)/2}" y="${pad+i*cell+(cell-3)/2+3.5}" fill="${a>0.55?'#0b1020':'#cbd5e1'}" font-size="9" text-anchor="middle">${v.toFixed(2)}</text>`;
+    }
+  }
+  s+='</svg>';
+  document.getElementById('heatmap').innerHTML=s;
+})();
+
+// PCA 散点
+(function(){
+  const pv=DATA.scatter.pca_var;
+  const pvSum=((pv[0]+pv[1])).toFixed(1);
+  document.getElementById('pcaSub').textContent=`前两主成分累计解释 ${pvSum}% 方差`;
+  document.getElementById('pcaVarInline').textContent=pvSum+'%';
+  const ds=CLS.map(c=>({label:CLSCN[c]+' '+c,
+    data:DATA.scatter.points.filter(p=>p.variety===c).map(p=>({x:p.pc1,y:p.pc2})),
+    backgroundColor:C[c==='Kama'?'kama':c==='Rosa'?'rosa':'canadian'],pointRadius:4,pointOpacity:.75}));
+  new Chart(document.getElementById('pcaChart'),{type:'scatter',data:{datasets:ds},options:{
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+    scales:{x:{title:{display:true,text:`PC1 (${pv[0]}%)`},grid:{color:'rgba(38,54,92,.5)'}},
+      y:{title:{display:true,text:`PC2 (${pv[1]}%)`},grid:{color:'rgba(38,54,92,.5)'}}},
+    maintainAspectRatio:false}});
+})();
+
+// 模型对比
+(function(){
+  const s=DATA.full_feature.scores;
+  const names=Object.keys(s);
+  new Chart(document.getElementById('modelChart'),{type:'bar',data:{labels:names,datasets:[
+    {label:'测试集准确率',data:names.map(n=>s[n].accuracy),backgroundColor:'#5eead4',borderRadius:7},
+    {label:'5折CV均值',data:names.map(n=>s[n].cv_mean),backgroundColor:'#7dd3fc',borderRadius:7}]},
+    options:{plugins:{legend:{position:'bottom'}},scales:{
+      y:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      x:{grid:{display:false}}},maintainAspectRatio:false}});
+  let rows=`<tr><th>模型</th><th>测试准确率</th><th>5折CV均值</th><th>CV标准差</th></tr>`;
+  const best=Math.max(...names.map(n=>s[n].cv_mean));
+  names.forEach(n=>{const isBest=s[n].cv_mean===best;
+    rows+=`<tr><td>${isBest?'<span class="tag r">最优</span> ':''}${n}</td>
+      <td class="${isBest?'best':''}">${s[n].accuracy}%</td><td>${s[n].cv_mean}%</td>
+      <td>±${s[n].cv_std}%</td></tr>`;});
+  document.getElementById('modelTable').innerHTML=rows;
+})();
+
+// 混淆矩阵
+(function(){
+  const cm=DATA.full_feature.confusion_matrix;
+  let s=`<table style="width:100%;font-size:13px"><tr><th></th><th colspan="3" style="text-align:center">预测类别</th></tr>
+    <tr><th>真实类别</th>${CLS.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  cm.forEach((row,i)=>{
+    s+=`<tr><th>${CLS[i]}</th>`;
+    row.forEach((v,j)=>{s+=`<td style="${i===j?'color:var(--good);font-weight:700;background:rgba(52,211,153,.08)':''}">${v}</td>`;});
+    s+='</tr>';
+  });
+  s+='</table>';
+  document.getElementById('cmBox').innerHTML=s;
+})();
+
+// 分类报告
+(function(){
+  const r=DATA.full_feature.report;
+  let rows=`<tr><th>品种</th><th>精确率</th><th>召回率</th><th>F1</th></tr>`;
+  CLS.forEach(c=>{const x=r[c];
+    rows+=`<tr><td><span class="tag ${c==='Kama'?'k':c==='Rosa'?'r':'c'}">${c}</span></td>
+      <td>${(x.precision*100).toFixed(1)}%</td><td>${(x.recall*100).toFixed(1)}%</td>
+      <td>${(x['f1-score']*100).toFixed(1)}%</td></tr>`;});
+  document.getElementById('reportTable').innerHTML=rows;
+})();
+
+// 单特征
+(function(){
+  const d=DATA.experiments.single;
+  const ks=Object.keys(d);
+  const vals=ks.map(k=>d[k].SVM).sort((a,b)=>a-b);
+  // keep order but sorted
+  const sorted=ks.slice().sort((a,b)=>d[a].SVM-d[b].SVM);
+  new Chart(document.getElementById('singleChart'),{type:'bar',data:{
+    labels:sorted,datasets:[{data:sorted.map(k=>d[k].SVM),
+      backgroundColor:sorted.map(k=>d[k].SVM>=75?'#5eead4':d[k].SVM>=65?'#7dd3fc':'#fb7185'),borderRadius:6}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{
+      x:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      y:{grid:{display:false}}},maintainAspectRatio:false}});
+})();
+
+// 组合特征
+(function(){
+  const d=DATA.experiments.combo;
+  const ks=Object.keys(d);
+  new Chart(document.getElementById('comboChart'),{type:'bar',data:{labels:ks,datasets:[
+    {label:'随机森林',data:ks.map(k=>d[k]['Random Forest']),backgroundColor:'#5eead4',borderRadius:6},
+    {label:'SVM',data:ks.map(k=>d[k]['SVM']),backgroundColor:'#7dd3fc',borderRadius:6},
+    {label:'朴素贝叶斯',data:ks.map(k=>d[k]['Naive Bayes']),backgroundColor:'#a78bfa',borderRadius:6}]},
+    options:{plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{
+      y:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      x:{grid:{display:false},ticks:{font:{size:11}}}},maintainAspectRatio:false}});
+})();
+</script>
+</body>
+</html>

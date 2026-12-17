@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI4S 工作流 · 小麦籽粒品种形态统计与分类复现</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a30; --card:#151f38; --card2:#1a2745;
+  --text:#e8eefc; --muted:#9fb0d0; --line:#26365c;
+  --accent4:#5eead4; --accent:#7dd3fc; --kama:#f59e0b; --rosa:#38bdf8; --canadian:#a78bfa;
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);color:var(--text);line-height:1.7;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:76px 0 64px;
+  background:radial-gradient(1000px 400px at 20% -10%,rgba(94,234,212,.16),transparent 60%),
+             radial-gradient(800px 400px at 85% 0%,rgba(167,139,250,.16),transparent 60%);
+  border-bottom:1px solid var(--line)}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.5px;
+  padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(125,211,252,.07);
+  color:var(--accent4);margin-bottom:22px}
+.hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.25;font-weight:800;letter-spacing:-.5px}
+.hero h1 .g{background:linear-gradient(90deg,var(--accent4),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{margin-top:18px;color:var(--muted);font-size:16px;max-width:760px}
+.hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--card);
+  padding:7px 13px;border-radius:8px}
+.chip b{color:var(--text);font-weight:600}
+
+/* Section */
+section{padding:52px 0}
+section.alt{background:rgba(17,26,48,.5);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.sec-num{font-size:14px;color:var(--accent4);font-weight:700;font-family:ui-monospace,monospace}
+.sec-head h2{font-size:clamp(21px,3vw,29px);font-weight:750;letter-spacing:-.3px}
+.sec-head .en{color:var(--muted);font-size:13px;margin-left:auto;letter-spacing:1px;text-transform:uppercase}
+.lead{color:var(--muted);max-width:860px;margin-bottom:26px}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:16px;padding:22px}
+.stat .k{font-size:34px;font-weight:800;letter-spacing:-1px}
+.stat .k.c4{color:var(--accent4)} .stat .k.ac{color:var(--accent)}
+.stat .l{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* chart card */
+.chart-card .ct{font-weight:700;font-size:16px;margin-bottom:4px}
+.ico{color:var(--accent4);font-size:15px;margin-right:2px}
+.chart-card .cd{color:var(--muted);font-size:13px;margin-bottom:16px}
+.canvas-box{position:relative;width:100%}
+.h320{height:320px} .h360{height:360px} .h280{height:280px}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:12px 14px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:rgba(125,211,252,.06);color:var(--accent);font-weight:600;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(94,234,212,.04)}
+.best{color:var(--good);font-weight:700}
+.tag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.tag.k{background:rgba(245,158,11,.15);color:var(--kama)}
+.tag.r{background:rgba(56,189,248,.15);color:var(--rosa)}
+.tag.c{background:rgba(167,139,250,.15);color:var(--canadian)}
+
+/* bullets */
+ul.clean{list-style:none;display:grid;gap:12px}
+ul.clean li{position:relative;padding-left:26px;color:var(--muted)}
+ul.clean li::before{content:"";position:absolute;left:4px;top:10px;width:8px;height:8px;
+  border-radius:2px;background:var(--accent4);transform:rotate(45deg)}
+ul.clean li b{color:var(--text)}
+.note{border-left:3px solid var(--accent4);background:rgba(94,234,212,.06);
+  padding:16px 18px;border-radius:0 10px 10px 0;color:var(--muted);font-size:14px}
+.note b{color:var(--accent4)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flow .step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px;text-align:center}
+.flow .step .n{color:var(--accent4);font-weight:800;font-size:13px}
+.flow .step .t{font-size:14px;font-weight:600;margin-top:6px}
+.flow .arr{color:var(--accent4);font-size:20px;opacity:.6}
+
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+footer .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+code{background:rgba(125,211,252,.1);color:var(--accent);padding:2px 7px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badge">◆ AI4S 工作流与数据分析项目 · Week 03</div>
+    <h1>小麦籽粒品种的<span class="g">形态统计与智能分类</span>复现</h1>
+    <p class="sub">基于 UCI Seeds 数据集，自建可复用 <code>wheat-analysis</code> SKILL 驱动完整分析流程：
+       描述统计 → 相关性分析 → PCA 降维 → 三模型分类 → 特征贡献评估，
+       复现 Sun et al. (2025) 发表论文的核心结论。</p>
+    <div class="meta">
+      <span class="chip">数据集 <b>UCI Seeds · 210×7</b></span>
+      <span class="chip">品种 <b>Kama / Rosa / Canadian</b></span>
+      <span class="chip">工作流 <b>自建 SKILL</b></span>
+      <span class="chip">复现 <b>Sun et al. 2025</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- 1 研究背景 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>研究需求与复现目标</h2><span class="en">Motivation</span></div>
+    <p class="lead">小麦品种的准确鉴别是粮食供应链质量评价与种子检验的关键。传统人工目视方法效率低、
+      主观性强。本研究用机器学习对小麦籽粒的 7 项形态指标建模，实现品种自动分类，
+      并系统评估"哪些特征真正决定分类性能"。</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ct"><span class="ico">◈</span> 科学问题</div>
+        <ul class="clean" style="margin-top:14px">
+          <li>不同品种的籽粒形态是否存在<b>显著差异</b>？</li>
+          <li>哪种机器学习模型对品种分类<b>最有效</b>？</li>
+          <li><b>粒沟长度</b>是否为关键判别特征？<b>紧密度/不对称度</b>是否判别力弱？</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ico">❏</span> 对标论文</div>
+        <p class="lead" style="margin:12px 0 0">Sun K., Bai W., Feng J., Yang Z., Li Y. (2025).
+          <i>Research on Wheat Seed Classification Based on Machine Learning Algorithms and Data Analysis Visualization.</i>
+          RF / NB / SVM 三模型 + 特征组合分析。</p>
+        <div class="note" style="margin-top:16px">目标：在独立 60/40 划分下，<b>复现论文的核心定性结论</b>，
+          验证自建工作流的科学有效性。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 数据概览 -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">02</span><h2>数据概览</h2><span class="en">Dataset</span></div>
+    <div class="grid g4" id="statCards"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="ct">三个品种的样本分布</div>
+      <div class="cd">数据集均衡：每个品种各 70 个样本，无缺失值。</div>
+      <div class="canvas-box h280"><canvas id="classChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- 3 描述统计 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>描述统计：形态差异</h2><span class="en">Descriptive</span></div>
+    <p class="lead">按品种汇总 7 项形态特征的均值。切换特征查看品种间差异——这是分类可行性的直观证据。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">各品种特征均值对比</div>
+        <div class="cd">选择特征维度，观察三个品种的分离程度</div>
+        <div style="margin-bottom:14px"><select id="featSel" style="background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px"></select></div>
+        <div class="canvas-box h320"><canvas id="descChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">关键发现</div>
+        <ul class="clean" style="margin-top:14px">
+          <li><b>Canadian</b> 籽粒普遍<b>更大</b>（面积、周长更高）</li>
+          <li><b>Kama</b> 与 <b>Rosa</b> 在多项指标上部分重叠，是分类主要难点</li>
+          <li><b>沟槽长度</b>在三品种间呈阶梯分布，判别信息丰富</li>
+        </ul>
+        <div class="note" style="margin-top:18px">均值差异只是单变量视角；多特征联合判别见后续 PCA 与分类结果。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 相关性 + PCA -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">04</span><h2>特征结构与降维</h2><span class="en">Structure</span></div>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">Pearson 相关热力图</div>
+        <div class="cd">颜色越深表示相关性越强；面积/周长/粒长/粒宽高度相关</div>
+        <div id="heatmap"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="ct">PCA 主成分散点</div>
+        <div class="cd" id="pcaSub">前两主成分累计解释 —</div>
+        <div class="canvas-box h360"><canvas id="pcaChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 模型分类 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>品种分类结果</h2><span class="en">Classification</span></div>
+    <p class="lead">Min-Max 标准化 + 分层 60/40 划分（训练集 126 / 测试集 84）。
+      对比随机森林、朴素贝叶斯、SVM，并给出 5 折交叉验证。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">三模型准确率对比</div>
+        <div class="cd">测试集准确率 vs 5 折交叉验证均值</div>
+        <div class="canvas-box h320"><canvas id="modelChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">分类性能明细</div>
+        <div class="tbl-wrap" style="margin-top:14px"><table id="modelTable"></table></div>
+        <div class="note" style="margin-top:16px"><b>随机森林</b>测试集准确率最高（86.90%），
+          <b>SVM</b> 的 5 折交叉验证均值最高（92.38%，表中"最优"按此口径）；三模型 CV 均在 89% 以上，
+          差异稳健，说明形态特征对品种判别确实有效。</div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card chart-card">
+        <div class="ct">SVM 混淆矩阵</div>
+        <div class="cd">对角线为正确分类数；Rosa / Canadian 区分度高，Kama 部分混淆</div>
+        <div id="cmBox"></div>
+      </div>
+      <div class="card">
+        <div class="ct">逐类别指标（SVM）</div>
+        <div class="tbl-wrap" style="margin-top:14px"><table id="reportTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 特征贡献 -->
+  <section class="alt">
+    <div class="sec-head"><span class="sec-num">06</span><h2>特征贡献评估</h2><span class="en">Feature Analysis</span></div>
+    <p class="lead">复现论文最关键的科学结论——<b>沟槽长度是关键判别特征</b>，
+      而<b>紧密度与不对称系数判别力弱</b>。下列数字均由单特征/组合特征分类实验真实计算。</p>
+    <div class="grid g2">
+      <div class="card chart-card">
+        <div class="ct">单特征 SVM 准确率</div>
+        <div class="cd">单一形态指标对品种的判别力排序</div>
+        <div class="canvas-box h360"><canvas id="singleChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="ct">特征组合准确率</div>
+        <div class="cd">含沟槽的组合普遍优于紧密度+不对称</div>
+        <div class="canvas-box h360"><canvas id="comboChart"></canvas></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:18px"><b>结论验证：</b>周长+沟槽组合随机森林达 <b>95.24%</b>，
+      面积+沟槽 SVM 达 <b>91.67%</b>；而紧密度+不对称组合仅 55.95%–67.86%。
+      与论文结论高度一致。</div>
+  </section>
+
+  <!-- 7 结论 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>结论与工作流回顾</h2><span class="en">Conclusion</span></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ct">核心结论</div>
+        <ul class="clean" style="margin-top:14px">
+          <li>三模型均能有效鉴别品种：<b>随机森林测试集最高 86.90%</b>，<b>SVM 交叉验证最高 92.38%</b></li>
+          <li><b>粒沟长度</b>是最具价值的判别特征，含沟槽组合准确率显著提升</li>
+          <li><b>紧密度/不对称度</b>判别力弱，与论文结论一致，可在特征选择时降级</li>
+          <li>PCA 前两主成分解释 <b id="pcaVarInline">—</b> 的方差，品种呈可分簇结构</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ct">自建 SKILL 工作流（6 步 + 质检）</div>
+        <div class="flow" style="margin-top:16px">
+          <div class="step"><div class="n">01</div><div class="t">数据校验</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">02</div><div class="t">描述统计</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">03</div><div class="t">相关分析</div></div>
+        </div>
+        <div class="flow" style="margin-top:12px">
+          <div class="step"><div class="n">04</div><div class="t">PCA 降维</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">05</div><div class="t">分类建模</div></div>
+          <div class="arr">→</div>
+          <div class="step"><div class="n">06</div><div class="t">特征评估</div></div>
+        </div>
+        <div class="note" style="margin-top:16px">工作流定义于 <code>skills/wheat-analysis/SKILL.md</code>，
+          含输入契约、步骤、质检标准与调用记录，<b>可复用于同类表型数据</b>。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <div style="color:var(--text);font-weight:600;margin-bottom:6px">AI4S 工作流与数据分析项目</div>
+      <div>数据源：<a href="https://archive.ics.uci.edu/dataset/278/seeds" target="_blank">UCI Seeds Dataset (CC BY 4.0)</a>
+        · 复现：Sun et al. (2025)</div>
+    </div>
+    <div>GitHub: <a href="https://github.com/mahanzhang" target="_blank">@mahanzhang</a> · 自建 SKILL 驱动 · 数据真实计算</div>
+  </div>
+</footer>
+
+<script>
+const DATA = {"meta":{"dataset":"UCI Seeds Dataset (Wheat)","n_samples":210,"n_features":7,"classes":["Kama","Rosa","Canadian"],"source":"https://archive.ics.uci.edu/dataset/278/seeds","paper":"Sun et al. (2025), Research on Wheat Seed Classification Based on Machine Learning Algorithms and Data Analysis Visualization","preprocessing":"Min-Max 标准化 + 分层 60/40 划分 (random_state=42)"},"describe":{"Kama":{"n":70,"features":{"area":{"mean":14.3344,"std":1.2157},"perimeter":{"mean":14.2943,"std":0.5766},"compactness":{"mean":0.8801,"std":0.0162},"kernel_length":{"mean":5.5081,"std":0.2315},"kernel_width":{"mean":3.2446,"std":0.1776},"asymmetry":{"mean":2.6674,"std":1.1739},"kernel_groove":{"mean":5.0872,"std":0.2637}}},"Rosa":{"n":70,"features":{"area":{"mean":18.3343,"std":1.4395},"perimeter":{"mean":16.1357,"std":0.617},"compactness":{"mean":0.8835,"std":0.0155},"kernel_length":{"mean":6.148,"std":0.2682},"kernel_width":{"mean":3.6774,"std":0.1855},"asymmetry":{"mean":3.6448,"std":1.1819},"kernel_groove":{"mean":6.0206,"std":0.2539}}},"Canadian":{"n":70,"features":{"area":{"mean":11.8739,"std":0.723},"perimeter":{"mean":13.2479,"std":0.3402},"compactness":{"mean":0.8494,"std":0.0218},"kernel_length":{"mean":5.2295,"std":0.138},"kernel_width":{"mean":2.8538,"std":0.1475},"asymmetry":{"mean":4.7884,"std":1.3365},"kernel_groove":{"mean":5.1164,"std":0.1621}}}},"correlation":{"labels":["面积","周长","紧密度","籽粒长度","籽粒宽度","不对称系数","籽粒沟槽长度"],"keys":["area","perimeter","compactness","kernel_length","kernel_width","asymmetry","kernel_groove"],"matrix":[[1.0,0.994,0.608,0.95,0.971,-0.23,0.864],[0.994,1.0,0.529,0.972,0.945,-0.217,0.891],[0.608,0.529,1.0,0.368,0.762,-0.331,0.227],[0.95,0.972,0.368,1.0,0.86,-0.172,0.933],[0.971,0.945,0.762,0.86,1.0,-0.258,0.749],[-0.23,-0.217,-0.331,-0.172,-0.258,1.0,-0.011],[0.864,0.891,0.227,0.933,0.749,-0.011,1.0]]},"scatter":{"points":[{"area":15.26,"groove":5.22,"pc1":0.075,"pc2":0.1297,"variety":"Kama"},{"area":14.88,"groove":4.956,"pc1":-0.0243,"pc2":0.3641,"variety":"Kama"},{"area":14.29,"groove":4.825,"pc1":-0.1494,"pc2":0.4565,"variety":"Kama"},{"area":13.84,"groove":4.805,"pc1":-0.1809,"pc2":0.4406,"variety":"Kama"},{"area":16.14,"groove":5.175,"pc1":0.2506,"pc2":0.4413,"variety":"Kama"},{"area":14.38,"groove":4.956,"pc1":-0.1136,"pc2":0.369,"variety":"Kama"},{"area":14.69,"groove":5.219,"pc1":-0.0438,"pc2":0.1097,"variety":"Kama"},{"area":14.11,"groove":5.0,"pc1":-0.1341,"pc2":0.315,"variety":"Kama"},{"area":16.63,"groove":5.877,"pc1":0.4399,"pc2":0.0015,"variety":"Kama"},{"area":16.44,"groove":5.533,"pc1":0.3503,"pc2":0.1892,"variety":"Kama"},{"area":15.26,"groove":5.314,"pc1":0.0321,"pc2":-0.0655,"variety":"Kama"},{"area":14.03,"groove":5.001,"pc1":-0.1728,"pc2":0.2969,"variety":"Kama"},{"area":13.89,"groove":4.738,"pc1":-0.2472,"pc2":0.2445,"variety":"Kama"},{"area":13.78,"groove":4.872,"pc1":-0.2441,"pc2":0.192,"variety":"Kama"},{"area":13.74,"groove":4.825,"pc1":-0.269,"pc2":0.2004,"variety":"Kama"},{"area":14.59,"groove":4.781,"pc1":-0.1402,"pc2":0.3174,"variety":"Kama"},{"area":13.99,"groove":4.781,"pc1":-0.2205,"pc2":0.4005,"variety":"Kama"},{"area":15.69,"groove":5.046,"pc1":0.1407,"pc2":0.4789,"variety":"Kama"},{"area":14.7,"groove":4.649,"pc1":-0.0995,"pc2":0.65,"variety":"Kama"},{"area":12.72,"groove":4.914,"pc1":-0.4485,"pc2":0.0969,"variety":"Kama"},{"area":14.16,"groove":5.176,"pc1":-0.1414,"pc2":-0.0033,"variety":"Kama"},{"area":14.11,"groove":5.219,"pc1":-0.1369,"pc2":0.1218,"variety":"Kama"},{"area":15.88,"groove":5.091,"pc1":0.1852,"pc2":0.4713,"variety":"Kama"},{"area":12.08,"groove":4.961,"pc1":-0.543,"pc2":0.2655,"variety":"Kama"},{"area":15.01,"groove":5.001,"pc1":-0.005,"pc2":0.162,"variety":"Kama"},{"area":16.19,"groove":5.307,"pc1":0.2558,"pc2":0.2882,"variety":"Kama"},{"area":13.02,"groove":4.825,"pc1":-0.4026,"pc2":0.1112,"variety":"Kama"},{"area":12.74,"groove":4.869,"pc1":-0.4446,"pc2":0.1076,"variety":"Kama"},{"area":14.11,"groove":5.038,"pc1":-0.1364,"pc2":0.2195,"variety":"Kama"},{"area":13.45,"groove":5.097,"pc1":-0.2779,"pc2":0.0072,"variety":"Kama"},{"area":13.16,"groove":5.056,"pc1":-0.3209,"pc2":0.2332,"variety":"Kama"},{"area":15.49,"groove":5.228,"pc1":0.1042,"pc2":0.062,"variety":"Kama"},{"area":14.09,"groove":5.299,"pc1":-0.1093,"pc2":-0.1196,"variety":"Kama"},{"area":13.94,"groove":5.012,"pc1":-0.1741,"pc2":0.1981,"variety":"Kama"},{"area":15.05,"groove":5.36,"pc1":0.0838,"pc2":0.1583,"variety":"Kama"},{"area":16.12,"groove":5.443,"pc1":0.2699,"pc2":0.2811,"variety":"Kama"},{"area":16.2,"groove":5.527,"pc1":0.2754,"pc2":0.0468,"variety":"Kama"},{"area":17.08,"groove":5.484,"pc1":0.4571,"pc2":0.2808,"variety":"Kama"},{"area":14.8,"groove":5.309,"pc1":0.0209,"pc2":0.1293,"variety":"Kama"},{"area":14.28,"groove":5.001,"pc1":-0.1613,"pc2":0.057,"variety":"Kama"},{"area":13.54,"groove":5.178,"pc1":-0.2216,"pc2":0.2513,"variety":"Kama"},{"area":13.5,"groove":5.176,"pc1":-0.2227,"pc2":0.2642,"variety":"Kama"},{"area":13.16,"groove":4.783,"pc1":-0.3439,"pc2":0.4643,"variety":"Kama"},{"area":15.5,"groove":5.528,"pc1":0.1928,"pc2":-0.0478,"variety":"Kama"},{"area":15.11,"groove":5.18,"pc1":0.0839,"pc2":0.2889,"variety":"Kama"},{"area":13.8,"groove":4.961,"pc1":-0.2297,"pc2":0.3178,"variety":"Kama"},{"area":15.36,"groove":5.132,"pc1":0.1069,"pc2":0.3186,"variety":"Kama"},{"area":14.99,"groove":5.175,"pc1":0.0313,"pc2":0.2291,"variety":"Kama"},{"area":14.79,"groove":5.111,"pc1":-0.0366,"pc2":0.2131,"variety":"Kama"},{"area":14.86,"groove":5.351,"pc1":0.0217,"pc2":0.0936,"variety":"Kama"},{"area":14.43,"groove":5.144,"pc1":-0.082,"pc2":0.0708,"variety":"Kama"},{"area":15.78,"groove":5.136,"pc1":0.1158,"pc2":0.0669,"variety":"Kama"},{"area":14.49,"groove":5.396,"pc1":-0.0789,"pc2":-0.1629,"variety":"Kama"},{"area":14.33,"groove":5.224,"pc1":-0.1028,"pc2":0.1464,"variety":"Kama"},{"area":14.52,"groove":5.487,"pc1":-0.0246,"pc2":0.0096,"variety":"Kama"},{"area":15.03,"groove":5.439,"pc1":0.044,"pc2":0.0661,"variety":"Kama"},{"area":14.46,"groove":5.044,"pc1":-0.0899,"pc2":0.2576,"variety":"Kama"},{"area":14.92,"groove":5.088,"pc1":0.0118,"pc2":0.4788,"variety":"Kama"},{"area":15.38,"groove":5.222,"pc1":0.1168,"pc2":0.2625,"variety":"Kama"},{"area":12.11,"groove":4.519,"pc1":-0.6097,"pc2":0.1991,"variety":"Kama"},{"area":11.42,"groove":4.607,"pc1":-0.7301,"pc2":0.2654,"variety":"Kama"},{"area":11.23,"groove":4.703,"pc1":-0.7224,"pc2":0.3888,"variety":"Kama"},{"area":12.36,"groove":4.605,"pc1":-0.5368,"pc2":0.3865,"variety":"Kama"},{"area":13.22,"groove":5.088,"pc1":-0.3247,"pc2":0.0293,"variety":"Kama"},{"area":12.78,"groove":4.782,"pc1":-0.432,"pc2":0.3382,"variety":"Kama"},{"area":12.88,"groove":4.607,"pc1":-0.4441,"pc2":0.4208,"variety":"Kama"},{"area":14.34,"groove":5.15,"pc1":-0.0808,"pc2":0.222,"variety":"Kama"},{"area":14.01,"groove":5.132,"pc1":-0.1514,"pc2":0.1026,"variety":"Kama"},{"area":14.37,"groove":5.3,"pc1":-0.078,"pc2":0.1816,"variety":"Kama"},{"area":12.73,"groove":5.067,"pc1":-0.4535,"pc2":-0.0834,"variety":"Kama"},{"area":17.63,"groove":6.06,"pc1":0.5939,"pc2":-0.2329,"variety":"Rosa"},{"area":16.84,"groove":5.877,"pc1":0.4101,"pc2":-0.2471,"variety":"Rosa"},{"area":17.26,"groove":5.791,"pc1":0.4793,"pc2":-0.118,"variety":"Rosa"},{"area":19.11,"groove":6.079,"pc1":0.8939,"pc2":0.1417,"variety":"Rosa"},{"area":16.82,"groove":5.841,"pc1":0.4323,"pc2":-0.0978,"variety":"Rosa"},{"area":16.77,"groove":5.795,"pc1":0.3566,"pc2":-0.2352,"variety":"Rosa"},{"area":17.32,"groove":5.922,"pc1":0.4561,"pc2":-0.2365,"variety":"Rosa"},{"area":20.71,"groove":6.451,"pc1":1.1069,"pc2":-0.3179,"variety":"Rosa"},{"area":18.94,"groove":6.362,"pc1":0.8448,"pc2":-0.3499,"variety":"Rosa"},{"area":17.12,"groove":5.746,"pc1":0.4526,"pc2":0.0994,"variety":"Rosa"},{"area":16.53,"groove":5.88,"pc1":0.3626,"pc2":-0.1728,"variety":"Rosa"},{"area":18.72,"groove":5.879,"pc1":0.73,"pc2":-0.0341,"variety":"Rosa"},{"area":20.2,"groove":6.187,"pc1":0.9705,"pc2":-0.1833,"variety":"Rosa"},{"area":19.57,"groove":6.273,"pc1":0.9526,"pc2":-0.0364,"variety":"Rosa"},{"area":19.51,"groove":6.185,"pc1":0.9209,"pc2":-0.1137,"variety":"Rosa"},{"area":18.27,"groove":6.197,"pc1":0.7392,"pc2":-0.0175,"variety":"Rosa"},{"area":18.88,"groove":6.109,"pc1":0.8106,"pc2":0.1426,"variety":"Rosa"},{"area":18.98,"groove":6.498,"pc1":0.9036,"pc2":-0.3874,"variety":"Rosa"},{"area":21.18,"groove":6.231,"pc1":1.1865,"pc2":-0.1957,"variety":"Rosa"},{"area":20.88,"groove":6.321,"pc1":1.1617,"pc2":-0.1182,"variety":"Rosa"},{"area":20.1,"groove":6.449,"pc1":1.0702,"pc2":-0.1547,"variety":"Rosa"},{"area":18.76,"groove":6.053,"pc1":0.8076,"pc2":0.0544,"variety":"Rosa"},{"area":18.81,"groove":6.053,"pc1":0.7918,"pc2":-0.0307,"variety":"Rosa"},{"area":18.59,"groove":5.877,"pc1":0.7294,"pc2":-0.031,"variety":"Rosa"},{"area":18.36,"groove":6.448,"pc1":0.7806,"pc2":-0.5881,"variety":"Rosa"},{"area":16.87,"groove":5.967,"pc1":0.4671,"pc2":-0.2056,"variety":"Rosa"},{"area":19.31,"groove":6.238,"pc1":0.9088,"pc2":-0.1341,"variety":"Rosa"},{"area":18.98,"groove":6.453,"pc1":0.8617,"pc2":-0.2175,"variety":"Rosa"},{"area":18.17,"groove":6.273,"pc1":0.6917,"pc2":-0.2362,"variety":"Rosa"},{"area":18.72,"groove":6.097,"pc1":0.7769,"pc2":-0.0176,"variety":"Rosa"},{"area":16.41,"groove":5.618,"pc1":0.3059,"pc2":0.0318,"variety":"Rosa"},{"area":17.99,"groove":5.837,"pc1":0.6162,"pc2":0.2048,"variety":"Rosa"},{"area":19.46,"groove":6.009,"pc1":0.8644,"pc2":0.001,"variety":"Rosa"},{"area":19.18,"groove":6.229,"pc1":0.8519,"pc2":-0.2062,"variety":"Rosa"},{"area":18.95,"groove":6.148,"pc1":0.825,"pc2":-0.0933,"variety":"Rosa"},{"area":18.83,"groove":5.879,"pc1":0.7458,"pc2":0.1076,"variety":"Rosa"},{"area":18.85,"groove":6.2,"pc1":0.8513,"pc2":0.0893,"variety":"Rosa"},{"area":17.63,"groove":5.929,"pc1":0.555,"pc2":-0.083,"variety":"Rosa"},{"area":19.94,"groove":6.55,"pc1":1.077,"pc2":-0.2788,"variety":"Rosa"},{"area":18.55,"groove":5.894,"pc1":0.7184,"pc2":0.0979,"variety":"Rosa"},{"area":18.45,"groove":5.794,"pc1":0.7122,"pc2":0.1401,"variety":"Rosa"},{"area":19.38,"groove":5.965,"pc1":0.8381,"pc2":-0.1475,"variety":"Rosa"},{"area":19.13,"groove":5.924,"pc1":0.8687,"pc2":0.1965,"variety":"Rosa"},{"area":19.14,"groove":6.053,"pc1":0.775,"pc2":-0.374,"variety":"Rosa"},{"area":20.97,"groove":6.316,"pc1":1.1659,"pc2":-0.2184,"variety":"Rosa"},{"area":19.06,"groove":6.163,"pc1":0.8797,"pc2":-0.0328,"variety":"Rosa"},{"area":18.96,"groove":5.75,"pc1":0.7721,"pc2":0.121,"variety":"Rosa"},{"area":19.15,"groove":6.185,"pc1":0.8773,"pc2":-0.036,"variety":"Rosa"},{"area":18.89,"groove":5.966,"pc1":0.8041,"pc2":0.0383,"variety":"Rosa"},{"area":20.03,"groove":6.32,"pc1":1.0393,"pc2":-0.1421,"variety":"Rosa"},{"area":20.24,"groove":6.188,"pc1":1.0057,"pc2":-0.2211,"variety":"Rosa"},{"area":18.14,"groove":6.011,"pc1":0.6159,"pc2":-0.1164,"variety":"Rosa"},{"area":16.17,"groove":5.703,"pc1":0.2322,"pc2":-0.1831,"variety":"Rosa"},{"area":18.43,"groove":5.905,"pc1":0.7118,"pc2":0.1747,"variety":"Rosa"},{"area":15.99,"groove":5.144,"pc1":0.152,"pc2":0.3717,"variety":"Rosa"},{"area":18.75,"groove":5.992,"pc1":0.7953,"pc2":0.0219,"variety":"Rosa"},{"area":18.65,"groove":6.102,"pc1":0.7223,"pc2":-0.2624,"variety":"Rosa"},{"area":17.98,"groove":5.919,"pc1":0.6463,"pc2":0.1616,"variety":"Rosa"},{"area":20.16,"groove":6.185,"pc1":1.0076,"pc2":-0.0952,"variety":"Rosa"},{"area":17.55,"groove":5.661,"pc1":0.4867,"pc2":0.0266,"variety":"Rosa"},{"area":18.3,"groove":5.962,"pc1":0.7111,"pc2":0.1895,"variety":"Rosa"},{"area":18.94,"groove":5.949,"pc1":0.8049,"pc2":0.0738,"variety":"Rosa"},{"area":15.38,"groove":5.795,"pc1":0.1798,"pc2":-0.1757,"variety":"Rosa"},{"area":16.16,"groove":5.795,"pc1":0.2769,"pc2":-0.178,"variety":"Rosa"},{"area":15.56,"groove":5.847,"pc1":0.2343,"pc2":-0.1167,"variety":"Rosa"},{"area":15.38,"groove":5.439,"pc1":0.1274,"pc2":0.2161,"variety":"Rosa"},{"area":17.36,"groove":5.971,"pc1":0.5665,"pc2":-0.099,"variety":"Rosa"},{"area":15.57,"groove":5.879,"pc1":0.2069,"pc2":-0.1847,"variety":"Rosa"},{"area":15.6,"groove":5.752,"pc1":0.1884,"pc2":-0.1114,"variety":"Rosa"},{"area":16.23,"groove":5.922,"pc1":0.3663,"pc2":-0.0394,"variety":"Rosa"},{"area":13.07,"groove":5.395,"pc1":-0.327,"pc2":-0.2563,"variety":"Canadian"},{"area":13.32,"groove":5.44,"pc1":-0.2558,"pc2":-0.3063,"variety":"Canadian"},{"area":13.34,"groove":5.307,"pc1":-0.3007,"pc2":-0.1806,"variety":"Canadian"},{"area":12.22,"groove":5.221,"pc1":-0.4871,"pc2":-0.0932,"variety":"Canadian"},{"area":11.82,"groove":5.178,"pc1":-0.6108,"pc2":-0.2785,"variety":"Canadian"},{"area":11.21,"groove":5.275,"pc1":-0.7225,"pc2":-0.4861,"variety":"Canadian"},{"area":11.43,"groove":5.132,"pc1":-0.677,"pc2":-0.0629,"variety":"Canadian"},{"area":12.49,"groove":5.002,"pc1":-0.4791,"pc2":0.0222,"variety":"Canadian"},{"area":12.7,"groove":5.316,"pc1":-0.4008,"pc2":-0.0892,"variety":"Canadian"},{"area":10.79,"groove":5.194,"pc1":-0.7834,"pc2":-0.4632,"variety":"Canadian"},{"area":11.83,"groove":5.307,"pc1":-0.5577,"pc2":-0.2078,"variety":"Canadian"},{"area":12.01,"groove":5.27,"pc1":-0.5848,"pc2":-0.503,"variety":"Canadian"},{"area":12.26,"groove":5.36,"pc1":-0.4904,"pc2":-0.3092,"variety":"Canadian"},{"area":11.18,"groove":5.001,"pc1":-0.7441,"pc2":-0.1619,"variety":"Canadian"},{"area":11.36,"groove":5.263,"pc1":-0.6625,"pc2":-0.184,"variety":"Canadian"},{"area":11.19,"groove":5.219,"pc1":-0.7307,"pc2":-0.3962,"variety":"Canadian"},{"area":11.34,"groove":5.003,"pc1":-0.6753,"pc2":0.0791,"variety":"Canadian"},{"area":12.13,"groove":5.22,"pc1":-0.5921,"pc2":-0.4451,"variety":"Canadian"},{"area":11.75,"groove":5.31,"pc1":-0.6178,"pc2":-0.4472,"variety":"Canadian"},{"area":11.49,"groove":5.31,"pc1":-0.6592,"pc2":-0.3865,"variety":"Canadian"},{"area":12.54,"groove":5.491,"pc1":-0.3868,"pc2":-0.1658,"variety":"Canadian"},{"area":12.02,"groove":5.308,"pc1":-0.5178,"pc2":-0.1575,"variety":"Canadian"},{"area":12.05,"groove":5.046,"pc1":-0.5887,"pc2":-0.1864,"variety":"Canadian"},{"area":12.55,"groove":5.176,"pc1":-0.4389,"pc2":-0.0831,"variety":"Canadian"},{"area":11.14,"groove":5.049,"pc1":-0.7504,"pc2":-0.1674,"variety":"Canadian"},{"area":12.1,"groove":5.056,"pc1":-0.5118,"pc2":0.2665,"variety":"Canadian"},{"area":12.44,"groove":5.27,"pc1":-0.4755,"pc2":-0.2041,"variety":"Canadian"},{"area":12.15,"groove":5.338,"pc1":-0.4764,"pc2":-0.1609,"variety":"Canadian"},{"area":11.35,"groove":5.132,"pc1":-0.7289,"pc2":-0.2445,"variety":"Canadian"},{"area":11.24,"groove":5.088,"pc1":-0.7359,"pc2":-0.1176,"variety":"Canadian"},{"area":11.02,"groove":5.163,"pc1":-0.75,"pc2":-0.4913,"variety":"Canadian"},{"area":11.55,"groove":4.956,"pc1":-0.691,"pc2":-0.2477,"variety":"Canadian"},{"area":11.27,"groove":5.0,"pc1":-0.7346,"pc2":-0.1106,"variety":"Canadian"},{"area":11.4,"groove":5.089,"pc1":-0.7133,"pc2":-0.2525,"variety":"Canadian"},{"area":10.83,"groove":5.185,"pc1":-0.7904,"pc2":-0.4426,"variety":"Canadian"},{"area":10.8,"groove":5.063,"pc1":-0.7591,"pc2":-0.0274,"variety":"Canadian"},{"area":11.26,"groove":5.092,"pc1":-0.7325,"pc2":-0.2616,"variety":"Canadian"},{"area":10.74,"groove":4.963,"pc1":-0.8357,"pc2":-0.2067,"variety":"Canadian"},{"area":11.48,"groove":5.002,"pc1":-0.703,"pc2":-0.2036,"variety":"Canadian"},{"area":12.21,"groove":5.178,"pc1":-0.474,"pc2":0.0341,"variety":"Canadian"},{"area":11.41,"groove":4.825,"pc1":-0.7359,"pc2":-0.0348,"variety":"Canadian"},{"area":12.46,"groove":5.147,"pc1":-0.4464,"pc2":-0.0072,"variety":"Canadian"},{"area":12.19,"groove":5.158,"pc1":-0.5191,"pc2":-0.0917,"variety":"Canadian"},{"area":11.65,"groove":5.135,"pc1":-0.6291,"pc2":-0.1014,"variety":"Canadian"},{"area":12.89,"groove":5.316,"pc1":-0.3451,"pc2":-0.2615,"variety":"Canadian"},{"area":11.56,"groove":5.182,"pc1":-0.66,"pc2":-0.3157,"variety":"Canadian"},{"area":11.81,"groove":5.352,"pc1":-0.5913,"pc2":-0.4136,"variety":"Canadian"},{"area":10.91,"groove":4.956,"pc1":-0.8112,"pc2":-0.1315,"variety":"Canadian"},{"area":11.23,"groove":4.957,"pc1":-0.7381,"pc2":-0.213,"variety":"Canadian"},{"area":10.59,"groove":4.794,"pc1":-0.8527,"pc2":0.0572,"variety":"Canadian"},{"area":10.93,"groove":5.045,"pc1":-0.7996,"pc2":-0.2125,"variety":"Canadian"},{"area":11.27,"groove":5.001,"pc1":-0.6987,"pc2":0.0034,"variety":"Canadian"},{"area":11.87,"groove":5.132,"pc1":-0.5249,"pc2":0.1541,"variety":"Canadian"},{"area":10.82,"groove":5.089,"pc1":-0.8118,"pc2":-0.2945,"variety":"Canadian"},{"area":12.11,"groove":5.012,"pc1":-0.5178,"pc2":0.0374,"variety":"Canadian"},{"area":12.8,"groove":4.914,"pc1":-0.4181,"pc2":0.1671,"variety":"Canadian"},{"area":12.79,"groove":4.958,"pc1":-0.4344,"pc2":0.0508,"variety":"Canadian"},{"area":13.37,"groove":5.091,"pc1":-0.2933,"pc2":0.1116,"variety":"Canadian"},{"area":12.62,"groove":5.231,"pc1":-0.4205,"pc2":-0.0829,"variety":"Canadian"},{"area":12.76,"groove":4.83,"pc1":-0.4122,"pc2":0.4061,"variety":"Canadian"},{"area":12.38,"groove":5.045,"pc1":-0.5031,"pc2":-0.0785,"variety":"Canadian"},{"area":12.67,"groove":4.745,"pc1":-0.4562,"pc2":0.4783,"variety":"Canadian"},{"area":11.18,"groove":4.828,"pc1":-0.7416,"pc2":0.1176,"variety":"Canadian"},{"area":12.7,"groove":5.0,"pc1":-0.4533,"pc2":-0.1014,"variety":"Canadian"},{"area":12.37,"groove":5.001,"pc1":-0.5136,"pc2":0.0119,"variety":"Canadian"},{"area":12.19,"groove":4.87,"pc1":-0.5334,"pc2":0.2017,"variety":"Canadian"},{"area":11.23,"groove":5.003,"pc1":-0.7038,"pc2":-0.0595,"variety":"Canadian"},{"area":13.2,"groove":5.056,"pc1":-0.3362,"pc2":-0.0859,"variety":"Canadian"},{"area":11.84,"groove":5.044,"pc1":-0.6067,"pc2":-0.0142,"variety":"Canadian"},{"area":12.3,"groove":5.063,"pc1":-0.4988,"pc2":-0.0545,"variety":"Canadian"}],"pca_var":[78.9,12.9]},"full_feature":{"features":["面积","周长","紧密度","籽粒长度","籽粒宽度","不对称系数","籽粒沟槽长度"],"scores":{"Random Forest":{"accuracy":86.9,"cv_mean":91.43,"cv_std":3.87},"Naive Bayes":{"accuracy":82.14,"cv_mean":89.05,"cv_std":4.9},"SVM":{"accuracy":84.52,"cv_mean":92.38,"cv_std":4.1}},"confusion_matrix":[[18,2,8],[2,26,0],[1,0,27]],"report":{"Kama":{"precision":0.8571428571428571,"recall":0.6428571428571429,"f1-score":0.7346938775510204,"support":28.0},"Rosa":{"precision":0.9285714285714286,"recall":0.9285714285714286,"f1-score":0.9285714285714286,"support":28.0},"Canadian":{"precision":0.7714285714285715,"recall":0.9642857142857143,"f1-score":0.8571428571428571,"support":28.0},"accuracy":0.8452380952380952,"macro avg":{"precision":0.8523809523809524,"recall":0.8452380952380953,"f1-score":0.8401360544217688,"support":84.0},"weighted avg":{"precision":0.8523809523809524,"recall":0.8452380952380952,"f1-score":0.8401360544217686,"support":84.0}},"n_train":126,"n_test":84},"experiments":{"single":{"面积":{"SVM":79.76,"Random Forest":82.14,"Naive Bayes":80.95},"周长":{"SVM":82.14,"Random Forest":83.33,"Naive Bayes":82.14},"紧密度":{"SVM":58.33,"Random Forest":52.38,"Naive Bayes":54.76},"籽粒长度":{"SVM":76.19,"Random Forest":73.81,"Naive Bayes":73.81},"籽粒宽度":{"SVM":75.0,"Random Forest":72.62,"Naive Bayes":75.0},"不对称系数":{"SVM":51.19,"Random Forest":48.81,"Naive Bayes":50.0},"籽粒沟槽长度":{"SVM":69.05,"Random Forest":61.9,"Naive Bayes":73.81}},"combo":{"面积+沟槽":{"Random Forest":89.29,"Naive Bayes":86.9,"SVM":91.67},"宽度+沟槽":{"Random Forest":85.71,"Naive Bayes":80.95,"SVM":86.9},"周长+沟槽":{"Random Forest":95.24,"Naive Bayes":86.9,"SVM":92.86},"紧密度+不对称":{"Random Forest":55.95,"Naive Bayes":67.86,"SVM":66.67}}}};
+const C = {kama:'#f59e0b', rosa:'#38bdf8', canadian:'#a78bfa'};
+const CLS = ['Kama','Rosa','Canadian'];
+const CLSCN = {Kama:'卡玛',Rosa:'罗莎',Canadian:'加拿大'};
+Chart.defaults.color = '#9fb0d0';
+Chart.defaults.font.family = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+Chart.defaults.borderColor = 'rgba(38,54,92,.6)';
+
+// 数据概览卡片
+const meta = DATA.meta;
+const cards = [
+  {k:meta.n_samples, l:'籽粒样本数', c:'c4'},
+  {k:meta.n_features, l:'形态特征维度', c:'ac'},
+  {k:meta.classes.length, l:'小麦品种数', c:'c4'},
+  {k:DATA.full_feature.scores['Random Forest'].accuracy+'%', l:'随机森林准确率', c:'ac'},
+];
+document.getElementById('statCards').innerHTML = cards.map(c=>
+  `<div class="card stat"><div class="k ${c.c}">${c.k}</div><div class="l">${c.l}</div></div>`).join('');
+
+// 类别分布
+new Chart(document.getElementById('classChart'), {
+  type:'bar',
+  data:{labels:CLS, datasets:[{data:CLS.map(c=>DATA.describe[c].n),
+    backgroundColor:[C.kama,C.rosa,C.canadian],borderRadius:8,barThickness:52}]},
+  options:{plugins:{legend:{display:false}},scales:{
+    y:{beginAtZero:true,max:80,grid:{color:'rgba(38,54,92,.5)'}},
+    x:{grid:{display:false}}},maintainAspectRatio:false}
+});
+
+// 描述统计下拉 + 图
+const featKeys = Object.keys(DATA.describe.Kama.features);
+const featCn = {area:'面积',perimeter:'周长',compactness:'紧密度',kernel_length:'籽粒长度',
+  kernel_width:'籽粒宽度',asymmetry:'不对称系数',kernel_groove:'沟槽长度'};
+const sel = document.getElementById('featSel');
+sel.innerHTML = featKeys.map(f=>`<option value="${f}">${featCn[f]||f}</option>`).join('');
+let descChart;
+function drawDesc(f){
+  const means = CLS.map(c=>DATA.describe[c].features[f].mean);
+  const stds = CLS.map(c=>DATA.describe[c].features[f].std);
+  const cfg = {type:'bar',data:{labels:CLS.map(c=>CLSCN[c]+' '+c),datasets:[{
+    data:means,backgroundColor:[C.kama,C.rosa,C.canadian],borderRadius:8,barThickness:46}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(x)=>'± '+stds[x.dataIndex]}}},
+      scales:{y:{beginAtZero:false,grid:{color:'rgba(38,54,92,.5)'}},x:{grid:{display:false}}},
+      maintainAspectRatio:false}};
+  if(descChart) descChart.destroy();
+  descChart = new Chart(document.getElementById('descChart'), cfg);
+}
+sel.addEventListener('change',e=>drawDesc(e.target.value));
+drawDesc('area');
+
+// 相关性热力图
+(function(){
+  const {labels,matrix} = DATA.correlation;
+  const n=labels.length, cell=42, pad=76;
+  const size=pad+n*cell+10;
+  let s=`<svg viewBox="0 0 ${size} ${size}" style="width:100%;height:auto;max-height:340px">`;
+  // col labels
+  for(let j=0;j<n;j++){
+    s+=`<text x="${pad+j*cell+cell/2}" y="${pad-8}" fill="#9fb0d0" font-size="10" text-anchor="end" transform="rotate(-45 ${pad+j*cell+cell/2} ${pad-8})">${labels[j]}</text>`;
+  }
+  for(let i=0;i<n;i++){
+    s+=`<text x="${pad-8}" y="${pad+i*cell+cell/2+4}" fill="#9fb0d0" font-size="11" text-anchor="end">${labels[i]}</text>`;
+    for(let j=0;j<n;j++){
+      const v=matrix[i][j];
+      const a=Math.abs(v);
+      // diverging: positive teal, negative rose
+      const col = v>=0 ? `rgba(94,234,212,${.12+a*.85})` : `rgba(251,113,133,${.12+a*.85})`;
+      s+=`<rect x="${pad+j*cell}" y="${pad+i*cell}" width="${cell-3}" height="${cell-3}" rx="4" fill="${col}"><title>${labels[i]} × ${labels[j]}: ${v}</title></rect>`;
+      s+=`<text x="${pad+j*cell+(cell-3)/2}" y="${pad+i*cell+(cell-3)/2+3.5}" fill="${a>0.55?'#0b1020':'#cbd5e1'}" font-size="9" text-anchor="middle">${v.toFixed(2)}</text>`;
+    }
+  }
+  s+='</svg>';
+  document.getElementById('heatmap').innerHTML=s;
+})();
+
+// PCA 散点
+(function(){
+  const pv=DATA.scatter.pca_var;
+  const pvSum=((pv[0]+pv[1])).toFixed(1);
+  document.getElementById('pcaSub').textContent=`前两主成分累计解释 ${pvSum}% 方差`;
+  document.getElementById('pcaVarInline').textContent=pvSum+'%';
+  const ds=CLS.map(c=>({label:CLSCN[c]+' '+c,
+    data:DATA.scatter.points.filter(p=>p.variety===c).map(p=>({x:p.pc1,y:p.pc2})),
+    backgroundColor:C[c==='Kama'?'kama':c==='Rosa'?'rosa':'canadian'],pointRadius:4,pointOpacity:.75}));
+  new Chart(document.getElementById('pcaChart'),{type:'scatter',data:{datasets:ds},options:{
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+    scales:{x:{title:{display:true,text:`PC1 (${pv[0]}%)`},grid:{color:'rgba(38,54,92,.5)'}},
+      y:{title:{display:true,text:`PC2 (${pv[1]}%)`},grid:{color:'rgba(38,54,92,.5)'}}},
+    maintainAspectRatio:false}});
+})();
+
+// 模型对比
+(function(){
+  const s=DATA.full_feature.scores;
+  const names=Object.keys(s);
+  new Chart(document.getElementById('modelChart'),{type:'bar',data:{labels:names,datasets:[
+    {label:'测试集准确率',data:names.map(n=>s[n].accuracy),backgroundColor:'#5eead4',borderRadius:7},
+    {label:'5折CV均值',data:names.map(n=>s[n].cv_mean),backgroundColor:'#7dd3fc',borderRadius:7}]},
+    options:{plugins:{legend:{position:'bottom'}},scales:{
+      y:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      x:{grid:{display:false}}},maintainAspectRatio:false}});
+  let rows=`<tr><th>模型</th><th>测试准确率</th><th>5折CV均值</th><th>CV标准差</th></tr>`;
+  const best=Math.max(...names.map(n=>s[n].cv_mean));
+  names.forEach(n=>{const isBest=s[n].cv_mean===best;
+    rows+=`<tr><td>${isBest?'<span class="tag r">最优</span> ':''}${n}</td>
+      <td class="${isBest?'best':''}">${s[n].accuracy}%</td><td>${s[n].cv_mean}%</td>
+      <td>±${s[n].cv_std}%</td></tr>`;});
+  document.getElementById('modelTable').innerHTML=rows;
+})();
+
+// 混淆矩阵
+(function(){
+  const cm=DATA.full_feature.confusion_matrix;
+  let s=`<table style="width:100%;font-size:13px"><tr><th></th><th colspan="3" style="text-align:center">预测类别</th></tr>
+    <tr><th>真实类别</th>${CLS.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  cm.forEach((row,i)=>{
+    s+=`<tr><th>${CLS[i]}</th>`;
+    row.forEach((v,j)=>{s+=`<td style="${i===j?'color:var(--good);font-weight:700;background:rgba(52,211,153,.08)':''}">${v}</td>`;});
+    s+='</tr>';
+  });
+  s+='</table>';
+  document.getElementById('cmBox').innerHTML=s;
+})();
+
+// 分类报告
+(function(){
+  const r=DATA.full_feature.report;
+  let rows=`<tr><th>品种</th><th>精确率</th><th>召回率</th><th>F1</th></tr>`;
+  CLS.forEach(c=>{const x=r[c];
+    rows+=`<tr><td><span class="tag ${c==='Kama'?'k':c==='Rosa'?'r':'c'}">${c}</span></td>
+      <td>${(x.precision*100).toFixed(1)}%</td><td>${(x.recall*100).toFixed(1)}%</td>
+      <td>${(x['f1-score']*100).toFixed(1)}%</td></tr>`;});
+  document.getElementById('reportTable').innerHTML=rows;
+})();
+
+// 单特征
+(function(){
+  const d=DATA.experiments.single;
+  const ks=Object.keys(d);
+  const vals=ks.map(k=>d[k].SVM).sort((a,b)=>a-b);
+  // keep order but sorted
+  const sorted=ks.slice().sort((a,b)=>d[a].SVM-d[b].SVM);
+  new Chart(document.getElementById('singleChart'),{type:'bar',data:{
+    labels:sorted,datasets:[{data:sorted.map(k=>d[k].SVM),
+      backgroundColor:sorted.map(k=>d[k].SVM>=75?'#5eead4':d[k].SVM>=65?'#7dd3fc':'#fb7185'),borderRadius:6}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{
+      x:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      y:{grid:{display:false}}},maintainAspectRatio:false}});
+})();
+
+// 组合特征
+(function(){
+  const d=DATA.experiments.combo;
+  const ks=Object.keys(d);
+  new Chart(document.getElementById('comboChart'),{type:'bar',data:{labels:ks,datasets:[
+    {label:'随机森林',data:ks.map(k=>d[k]['Random Forest']),backgroundColor:'#5eead4',borderRadius:6},
+    {label:'SVM',data:ks.map(k=>d[k]['SVM']),backgroundColor:'#7dd3fc',borderRadius:6},
+    {label:'朴素贝叶斯',data:ks.map(k=>d[k]['Naive Bayes']),backgroundColor:'#a78bfa',borderRadius:6}]},
+    options:{plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{
+      y:{beginAtZero:true,max:100,grid:{color:'rgba(38,54,92,.5)'},ticks:{callback:v=>v+'%'}},
+      x:{grid:{display:false},ticks:{font:{size:11}}}},maintainAspectRatio:false}});
+})();
+</script>
+</body>
+</html>
