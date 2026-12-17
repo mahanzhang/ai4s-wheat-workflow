@@ -13,6 +13,7 @@ https://github.com/mahanzhang/ai4s-wheat-workflow
 
 【4】公开访问链接（GitHub Pages 项目站点）：
 https://mahanzhang.github.io/ai4s-wheat-workflow/
+（已上线，HTTP 200 验证通过）
 
 【5】SKILL 与项目说明（下方全文，共 1378 字，可直接粘贴）：
 --------------------------------------------------------
